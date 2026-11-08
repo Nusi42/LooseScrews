@@ -9,6 +9,7 @@
 // `assertWorkFolder`; in the master Cargo refuses through a rustc wrapper
 // (`node tools/work-folders.mjs guard-master`). Tests: tools/test/work-folder.test.mjs.
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -143,4 +144,56 @@ export function masterCargoConfig(wrapper) {
 export function claudeLocalSettings(folder) {
   const memory = path.join(folder, ".claude", "memory").replaceAll("\\", "/");
   return `${JSON.stringify({ autoMemoryDirectory: memory }, null, 2)}\n`;
+}
+
+/** Runs git in `cwd` and returns its trimmed stdout; throws on failure, or returns undefined with `check: false`. */
+export function git(cwd, args, { check = true } = {}) {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  if (r.status !== 0) {
+    if (check) throw new Error(`git ${args.join(" ")} failed:\n${r.stderr}`);
+    return undefined;
+  }
+  return r.stdout.trim();
+}
+
+/**
+ * Untracked or ignored paths that {@link cleanWorkFolder} keeps: the folder's local settings and
+ * `node_modules` (pre-push runs the web typecheck, and a reinstall costs more than it saves).
+ */
+export const CLEAN_KEEP = [ENV_LOCAL, ".claude/settings.local.json", "CLAUDE.local.md", ".codegraph/", "node_modules/"];
+
+/**
+ * The commits only the work folder at `folder` holds: their change is not in `origin/main`
+ * (`git cherry`, so a commit rebased into `main` counts as integrated) and they are not on
+ * `origin/<branch>` either. Uses the remote-tracking refs as they are (fetch first).
+ */
+export function unsavedCommits(folder, branch) {
+  const lines = (args) => (git(folder, args) ?? "").split(/\r?\n/).filter(Boolean);
+  const unmerged = lines(["cherry", "origin/main", "HEAD"])
+    .filter((line) => line.startsWith("+ "))
+    .map((line) => line.slice(2));
+  if (lines(["branch", "-r", "--list", `origin/${branch}`]).length === 0) return unmerged;
+  const local = new Set(lines(["rev-list", "HEAD", "--not", `origin/${branch}`]));
+  return unmerged.filter((commit) => local.has(commit));
+}
+
+/**
+ * Cleans an idle work folder: its branch moves to `origin/main` and every untracked or ignored
+ * file goes (`target/`, `web/dist/`, the WASM `pkg/`, logs), except {@link CLEAN_KEEP}. Refuses,
+ * changing nothing, when the folder is on another branch, has uncommitted changes (new untracked
+ * files included) or holds commits that are neither in `main` nor pushed to `origin/<branch>`
+ * (the pushed branch on the master stays as it is). Whether an agent still works there is the
+ * caller's check.
+ */
+export function cleanWorkFolder(folder, branch) {
+  const current = git(folder, ["branch", "--show-current"]);
+  if (current !== branch) throw new Error(`${folder} is on ${current || "a detached HEAD"}, not ${branch}`);
+  if (git(folder, ["status", "--porcelain"]) !== "") throw new Error(`${folder} has uncommitted changes`);
+  git(folder, ["fetch", "--quiet", "origin"]);
+  const unsaved = unsavedCommits(folder, branch);
+  if (unsaved.length > 0) {
+    throw new Error(`${folder}: commits neither in main nor pushed: ${unsaved.map((c) => c.slice(0, 8)).join(", ")}`);
+  }
+  git(folder, ["reset", "--quiet", "--hard", "origin/main"]);
+  git(folder, ["clean", "-fdxq", ...CLEAN_KEEP.flatMap((keep) => ["-e", keep])]);
 }

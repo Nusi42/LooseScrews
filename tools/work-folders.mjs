@@ -11,8 +11,12 @@
 //                                                   containing the current directory): .env.local gets
 //                                                   LS_CHECKOUT_ROLE=master, Cargo refuses every build,
 //                                                   core.hooksPath = .githooks (pre-push guards publishing)
-//   node tools/work-folders.mjs status              per work folder: branch, uncommitted / unpushed work;
-//                                                   main vs WIN1 in the master
+//   node tools/work-folders.mjs status              per work folder: branch, uncommitted files, commits
+//                                                   neither in main nor pushed; main vs WIN1 in the master
+//   node tools/work-folders.mjs clean <n>...        idle package folders (never win1): branch to main,
+//                                                   build output removed (node_modules and local settings
+//                                                   stay); refused with uncommitted changes or commits
+//                                                   neither in main nor pushed
 //   node tools/work-folders.mjs guard "<what>"      exit 1 with the refusal in the master (shell scripts)
 
 import { spawnSync } from "node:child_process";
@@ -28,19 +32,16 @@ import {
   assertWorkFolder,
   branchOf,
   claudeLocalSettings,
+  cleanWorkFolder,
   folderOf,
   folderPrefix,
+  git,
   masterCargoConfig,
   parseFolderNumber,
+  unsavedCommits,
   withEnvValue,
   workFolderNumber,
 } from "./lib/work-folder.mjs";
-
-function git(cwd, args, { check = true } = {}) {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-  if (check && r.status !== 0) throw new Error(`git ${args.join(" ")} failed:\n${r.stderr}`);
-  return r.status === 0 ? r.stdout.trim() : undefined;
-}
 
 /** The `origin` remote of the checkout at `dir`: { url, dir } (dir only when it is a local folder). */
 function originOf(dir) {
@@ -112,9 +113,13 @@ function status() {
     const dir = path.join(workRoot, name);
     git(dir, ["fetch", "--quiet", "origin"], { check: false });
     const branch = git(dir, ["branch", "--show-current"], { check: false }) ?? "?";
-    const upstream = git(dir, ["rev-list", "--count", `origin/${branch}..HEAD`], { check: false });
-    const unpushed = upstream ?? `${git(dir, ["rev-list", "--count", "origin/main..HEAD"], { check: false })} (branch not on origin; vs main)`;
-    lines.push(`${name.padEnd(width)} ${branch.padEnd(6)} uncommitted files: ${dirtyCount(dir)}, unpushed commits: ${unpushed}`);
+    let unsaved;
+    try {
+      unsaved = unsavedCommits(dir, branch).length;
+    } catch {
+      unsaved = "?";
+    }
+    lines.push(`${name.padEnd(width)} ${branch.padEnd(6)} uncommitted files: ${dirtyCount(dir)}, commits neither in main nor pushed: ${unsaved}`);
   }
   const master = originOf(REPO_ROOT).dir;
   if (master === undefined) {
@@ -131,14 +136,38 @@ function status() {
   console.log(lines.join("\n"));
 }
 
-const [cmd, arg] = process.argv.slice(2);
+/** Cleans the idle package folders `numbers` next to this checkout; returns false when one was refused. */
+function clean(numbers) {
+  const workRoot = path.dirname(REPO_ROOT);
+  const prefix = folderPrefix(REPO_ROOT);
+  let ok = true;
+  for (const n of numbers) {
+    const dir = path.join(workRoot, folderOf(n, prefix));
+    try {
+      if (n === 1) throw new Error("the lead folder (integration, CodeGraph index) is never cleaned");
+      if (path.resolve(dir) === path.resolve(REPO_ROOT)) throw new Error("this is the current folder: clean it from win1");
+      if (!fs.existsSync(path.join(dir, ".git"))) throw new Error(`${dir} is no work folder`);
+      cleanWorkFolder(dir, branchOf(n));
+      console.log(`${path.basename(dir)}: on main, build output removed`);
+    } catch (e) {
+      console.error(`${path.basename(dir)}: not cleaned: ${e.message}`);
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+const [cmd, arg, ...rest] = process.argv.slice(2);
 try {
   if (cmd === "create") create(parseFolderNumber(arg));
+  else if (cmd === "clean" && arg !== undefined) {
+    if (!clean([arg, ...rest].map(parseFolderNumber))) process.exit(1);
+  }
   else if (cmd === "guard-master") guardMaster(arg);
   else if (cmd === "status") status();
   else if (cmd === "guard") assertWorkFolder(arg ?? "this command");
   else {
-    console.error("usage: node tools/work-folders.mjs create <n> | guard-master [path] | status | guard <what>");
+    console.error("usage: node tools/work-folders.mjs create <n> | clean <n>... | guard-master [path] | status | guard <what>");
     process.exit(2);
   }
 } catch (e) {

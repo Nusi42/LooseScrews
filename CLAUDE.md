@@ -25,6 +25,7 @@
 - CodeGraph's index lives in the win1 work folder's `.codegraph` (the master has none): pass that folder as `projectPath` to `codegraph_explore`, or run `codegraph explore` there
 - Agents belong to the session that started them; a new session can't see or stop an older session's agents
 - "Can I close this session?": report running background tasks, uncommitted/unpushed work per winN and `main` vs `WIN1` (`node tools/work-folders.mjs status`)
+- Package folders with nothing running and nothing waiting are cleaned after each green integration: `node tools/work-folders.mjs clean <n>...` from win1 (refuses with unsaved work; never force it)
 
 ## Commits
 - Identity: the public one in the local git config of every checkout (`work-folders.mjs create` copies it); the `commit-msg` hook and pre-push refuse private identities

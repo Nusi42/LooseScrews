@@ -8,8 +8,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
-  DEFAULT_PREFIX, branchOf, checkoutRole, claudeLocalSettings, envValue, folderOf, folderPrefix, isMaster,
-  masterCargoConfig, masterRefusal, MASTER_RUSTC_WRAPPER, parseFolderNumber, withEnvValue, workFolderNumber,
+  DEFAULT_PREFIX, branchOf, checkoutRole, claudeLocalSettings, cleanWorkFolder, envValue, folderOf, folderPrefix, isMaster,
+  masterCargoConfig, masterRefusal, MASTER_RUSTC_WRAPPER, parseFolderNumber, unsavedCommits, withEnvValue, workFolderNumber,
 } from "../lib/work-folder.mjs";
 import { git, tempRepo } from "./git-fixture.mjs";
 
@@ -80,4 +80,60 @@ test("guard-master marks a checkout as the master and turns its hooks on", () =>
   assert.equal(git(master, ["config", "--local", "core.hooksPath"]), ".githooks");
   assert.match(fs.readFileSync(path.join(master, ".cargo", "config.local.toml"), "utf8"), /rustc-wrapper/);
   fs.rmSync(master, { recursive: true, force: true });
+});
+
+test("clean resets an idle work folder to main and keeps local settings and node_modules", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "clean-"));
+  const id = ["-c", "user.name=Test", "-c", "user.email=test@example.org", "-c", "core.hooksPath=no-hooks"];
+  const commit = (repo, file, message) => {
+    fs.writeFileSync(path.join(repo, file), `${message}\n`);
+    git(repo, ["add", file]);
+    git(repo, [...id, "commit", "-q", "-m", message]);
+  };
+  const master = path.join(dir, "master");
+  fs.mkdirSync(master);
+  git(master, ["init", "-q", "-b", "main"]);
+  commit(master, "a.txt", "start");
+  const work = path.join(dir, "loosescrews.win2");
+  git(dir, ["clone", "-q", master, work]);
+  git(work, ["switch", "-q", "-c", "WIN2"]);
+  fs.writeFileSync(path.join(work, ".git", "info", "exclude"), ".env.local\n.claude/\ntarget/\nnode_modules/\n*.log\n");
+  const kept = [".env.local", path.join(".claude", "settings.local.json"), path.join("web", "node_modules", "x.js")];
+  for (const file of [...kept, path.join("target", "pkg", "x.rlib"), "ci.log"]) {
+    fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
+    fs.writeFileSync(path.join(work, file), "x\n");
+  }
+  const head = () => git(work, ["rev-parse", "HEAD"]);
+  const refused = (branch, reason) => {
+    const before = [head(), fs.readdirSync(work).sort()];
+    assert.throws(() => cleanWorkFolder(work, branch), reason);
+    assert.deepEqual([head(), fs.readdirSync(work).sort()], before);
+  };
+
+  refused("WIN3", /is on WIN2, not WIN3/);
+  fs.writeFileSync(path.join(work, "new.txt"), "new\n");
+  refused("WIN2", /uncommitted changes/);
+  fs.rmSync(path.join(work, "new.txt"));
+  commit(work, "b.txt", "package");
+  refused("WIN2", /commits neither in main nor pushed/);
+  assert.equal(unsavedCommits(work, "WIN2").length, 1);
+
+  // Pushed: the master keeps the branch, so the folder may go back to main.
+  git(work, ["push", "-q", "origin", "WIN2"]);
+  const pushed = head();
+  cleanWorkFolder(work, "WIN2");
+  assert.equal(head(), git(master, ["rev-parse", "main"]));
+  assert.equal(git(master, ["rev-parse", "WIN2"]), pushed);
+  assert.ok(!fs.existsSync(path.join(work, "target")));
+  assert.ok(!fs.existsSync(path.join(work, "ci.log")));
+  for (const file of kept) assert.ok(fs.existsSync(path.join(work, file)), file);
+
+  // Not pushed, but its change reached main as another commit (a rebase): integrated.
+  commit(work, "c.txt", "next package");
+  refused("WIN2", /commits neither in main nor pushed/);
+  commit(master, "c.txt", "next package");
+  cleanWorkFolder(work, "WIN2");
+  assert.equal(head(), git(master, ["rev-parse", "main"]));
+  assert.deepEqual(unsavedCommits(work, "WIN2"), []);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

@@ -62,7 +62,8 @@ git push --force-with-lease origin WIN3               # change done (pre-push: t
 git fetch && git switch -C integrate origin/WIN3 && git rebase WIN1 && git switch WIN1 && git merge --ff-only integrate
 # when green:
 git push origin WIN1 && git -C <master> merge --ff-only WIN1
-node tools/work-folders.mjs status                    # uncommitted / unpushed per work folder, main vs WIN1 in the master
+node tools/work-folders.mjs status                    # uncommitted files and commits neither in main nor pushed, per work folder; main vs WIN1 in the master
+node tools/work-folders.mjs clean 2 3                 # from win1, idle package folders: branch to main, build output removed
 ```
 
 `main` only ever moves to a `WIN1` commit whose full `tools/ci.*` passed.
@@ -111,8 +112,16 @@ No check looks at `target/`, `node_modules/`, `dist/` or the WASM `pkg/`.
 **Disk space.** Parallel packages build into `CARGO_TARGET_DIR=target/pkg` of their work folder
 (the same name every time, so the next package reuses it), never one folder per package: per-package
 target folders once grew to about 358 GB across eleven work folders. After an integration is green
-and on `main`, delete `target/` in the package folders (win2+); in win1 keep `target/debug` and
-`target/release` (the full check reuses them).
+and on `main`, clean every package folder with nothing running and nothing waiting in it:
+`node tools/work-folders.mjs clean <n>...` from win1 moves its branch to `main` and deletes every
+untracked or ignored file (`target/`, `web/dist/`, the WASM `pkg/`, logs) except `.env.local`,
+`.claude/settings.local.json`, `CLAUDE.local.md`, `.codegraph/` and `node_modules/` (pre-push runs
+the web typecheck). It refuses, changing nothing, a folder on another branch, with uncommitted or
+untracked changes, or with commits that are neither in `main` (compared by patch, so rebased
+commits count) nor pushed to the master; it never cleans win1. Whether an agent still works in a
+folder is the caller's check, so it takes folder numbers, never "all". In win1 keep `target/debug`,
+`target/release` and `target/wasm32-unknown-unknown` (the full check and the web build reuse them)
+and delete the rest by hand.
 
 **Guards.** The following refuse to run in the master, with a message that points to a work
 folder:

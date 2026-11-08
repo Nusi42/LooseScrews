@@ -19,12 +19,13 @@ metadata:
 - The full check is red only on the remesh benchmarks (`shell_remeshing_stays_within_the_frame_budget`: p99 3.6–4.5 ms per chunk against 3 ms on all six seeds on 2026-10-31, a regression, not load; `cat_paw_grooves_stay_within_the_remesh_budget` fails with it; `no_tick_of_a_fresh_match_stalls` fails now and then under load). Everything else is green (wasm32 tests, WASM build, web, determinism, browser smoke). The maintainer accepted this as a documented exception (2026-10-31): WIN1 reaches the master and `main` with only these red until package J lands.
 - The master checkout moved to a new folder name (`<projects>/LooseScrews`, see `CLAUDE.local.md`): every work folder's `origin` and the master's `CLAUDE.local.md` point there. The work folders were renamed to `LooseScrews.win<N>` (2026-10-31); `LooseScrews.win2` … `win11` are done, `loosescrews.win1` was still held open by the running session. Every `.claude/settings.local.json` (`autoMemoryDirectory`) and the master's `CLAUDE.local.md` already name `LooseScrews.win<N>`.
 - GitHub settings (2026-10-31, ADR 0002): private vulnerability reporting and Dependabot alerts switched on; secret scanning with push protection, Actions off, squash-only merging and the ruleset "default" on `main` already matched. `SECURITY.md` added.
+- Idle package folders are cleaned with `node tools/work-folders.mjs clean <n>...` from win1 (2026-11-08: keeps `node_modules`, never touches win1); win2 … win11 are clean on `main`. `status` now counts commits neither in `main` (by patch) nor pushed, instead of comparing with stale remote branches.
 - The pre-push fast subset was flaky under load (failed three times on doc-only commits, passed on retry); keep failed step logs to find the test.
 
 **Next steps, in order**
 0. Finish the rename: with no session in it, rename `<work root>/loosescrews.win1` to `LooseScrews.win1`, run `node tools/work-folders.mjs status` there, then push WIN1 to the master once (`git push origin WIN1`) to prove the hooks and paths, and fast-forward `main`.
 1. Publish only from the master.
-2. Run the 8 audit fix packages and package J as one wave (`docs/code-quality-audit.md` §4, integration order E, A, B, C, D, G, H, I, J, each rebased onto WIN1; J brings the Squeeze remesh benchmark's p99 under 3 ms so the full check is green again), integrate, full check, fast-forward `main`.
+2. Run the 8 audit fix packages and package J as one wave (`docs/code-quality-audit.md` §4, integration order E, A, B, C, D, G, H, I, J, each rebased onto WIN1; J brings the Squeeze remesh benchmark's p99 under 3 ms so the full check is green again), integrate, full check, fast-forward `main`, then `node tools/work-folders.mjs clean` the package folders.
 3. Then milestone 5 wave A (`docs/milestone-5-plan.md` §5: A3, A2, A4, A9, A6, A8, A1).
 4. Maintainer: review comments, audio check (`?audio=demo`).
 

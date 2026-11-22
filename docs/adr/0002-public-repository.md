@@ -11,8 +11,8 @@ earlier one.
 The repository goes public as `github.com/Nusi42/LooseScrews`. Until now it was a private
 repository under a working title, developed by the maintainer with Claude Code agents. Its
 files, history and tooling contained material that does not belong in a public repository:
-personal names and addresses, user-home paths, a folder layout tied to one machine (the master was
-recognised by a path segment), names of other projects, links into the
+personal names and addresses, user-home paths, a folder layout tied to one machine (the master
+was recognised by a path segment), names of other projects, links into the
 Claude web app, `Claude-Session` commit trailers, session ids in memory notes, and commit
 messages full of internal logistics and process codes.
 

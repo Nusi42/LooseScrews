@@ -35,7 +35,7 @@ test("the refusal is neutral and only in the master", () => {
   const msg = masterRefusal(checkout("LS_CHECKOUT_ROLE=master\n"), "npm run dev", {});
   assert.match(msg, /npm run dev: refused/);
   assert.match(msg, /<work root>\/loosescrews\.win1 \(branch WIN1/);
-  assert.doesNotMatch(`${msg}\n${MASTER_RUSTC_WRAPPER}`, /master|users|home/i);
+  assert.doesNotMatch(`${msg}\n${MASTER_RUSTC_WRAPPER}`, /users|home/i);
   assert.equal(masterRefusal(checkout(), "x", {}), undefined);
 });
 

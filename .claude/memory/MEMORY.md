@@ -1,6 +1,7 @@
 - [Next steps](next-steps.md) — READ FIRST in a new session: current state, what to do next
+- [Public repository content](public-repo-content.md) — commit only what a cloner needs; personal setup only in untracked local files; tell every builder
 - [Repo docs and notes layout](repo-docs-and-memory-layout.md) — docs/ vs userDocs/, keep CLAUDE.md current, notes live in .claude/memory/
-- [Orchestration preferences](orchestration-preferences.md) — Opus 5.5 agents at medium effort in waves, commit per wave
+- [Orchestration preferences](orchestration-preferences.md) — parallel agents in waves, commit per wave
 - [Loose Screws design doc](loose-screws-design-doc.md) — the living design doc and its repo export
 - [Review pages](review-pages.md) — commentable HTML pages instead of local md; screenshots after each milestone and wave
 - [First impression visuals](first-impression-visuals.md) — visual quality bar: modern look, rich effects, correct FOV and scale

@@ -92,7 +92,7 @@ Everything above runs well within a 60 fps budget on mid-range GPUs in WebGPU (i
 Rules for every package:
 - Never touch `crates/ls-sim`, `crates/ls-net` or `crates/ls-server`. Visuals are client-only and never change replay hashes.
 - **Frame budget**, at 1080p on the reference mid GPU (GTX 1660 / RX 6600 / Apple M1 class), measured by VQ8's GPU timestamps: whole frame ≤ **8 ms GPU** at "high"; integrated GPU (Iris Xe class) ≤ **14 ms** at "medium". Each package states its own share below and adds its quality-preset switches to the single `RenderQuality` object (low / medium / high, auto-picked from measured GPU time during the first 5 s).
-- **Before/after screenshots**: every package adds its fixed-pose shots to the VQ8 gallery and attaches the before/after pairs to its merge note. The lead sends them for the visual review (see `.claude/memory/next-steps.md`).
+- **Before/after screenshots**: every package adds its fixed-pose shots to the VQ8 gallery and attaches the before/after pairs to its merge note. The lead publishes them for the visual review.
 - Tests: pure TS logic (packing, maths, effect timelines, presets) gets `node --test` unit tests. Shaders are compiled in the browser smoke run, and the smoke run fails on any WebGPU validation error.
 
 ### Priority order and ownership

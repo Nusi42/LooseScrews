@@ -37,8 +37,7 @@ node tools/work-folders.mjs guard-master   # writes .env.local (the role) and th
 
 The committed `.cargo/config.toml` includes `.cargo/config.local.toml`; in the master its
 `rustc-wrapper` (`.cargo/refuse-build.cmd`) makes every cargo build fail. Machine-specific cargo
-settings go into a work folder's own `config.local.toml`. Cargo runs with `jobs = 4` (shared
-machine).
+settings, such as a `jobs` limit, go into a work folder's own `config.local.toml`.
 
 Setting up a fresh work folder (this is what `create` does, plus the build):
 
@@ -468,7 +467,7 @@ skipped ticks, craters and paint growing, the match timer running, a clean shutd
 map, gets there in a full match; the plain sandbox usually peaks at 24-48);
 `--max-full-per-join 1` checks the bots got at most one full snapshot per join (M1 issue B).
 Tick p99 is wall-clock time on the sim thread: run the stress runs on a quiet machine (other
-builds or a busy background processes show up as slow receive/send phases in the `tick stats` line). `--transport wt` runs
+builds or busy background processes show up as slow receive/send phases in the `tick stats` line). `--transport wt` runs
 the bots over WebTransport and also checks `/cert-hash` and that every bot joined, and every
 server session ran, over WebTransport. Logs go to `target/e2e-logs` (`--log-dir`). To reuse
 binaries from your own target directory:

@@ -16,7 +16,7 @@ that is published is the same tree that is being built and edited.
 
 ## Decisions
 
-- **Master:** `<master>`, the maintainer's main checkout, holds `main`. It only receives pushes
+- **Master:** `<master>`, the main checkout, holds `main`. It only receives pushes
   and `git merge --ff-only WIN1`. Nothing is built, tested, installed, run or committed there.
 - **Checkout role:** the master is marked by `LS_CHECKOUT_ROLE=master` in its gitignored
   `.env.local` (the environment variable of the same name overrides the file), written by
@@ -34,12 +34,12 @@ that is published is the same tree that is being built and edited.
   - The tooling derives the folder prefix from the current checkout's name (the part before
     `.win<N>`, default `loosescrews`), the work root from its parent folder and the master from
     its `origin` remote, so folders created under an earlier prefix keep working.
-- **The maintainer's Claude session** may run in the master folder. It drives the clones by
-  absolute path (`cd` per command) and never edits files in the master.
+- **A session in the master** drives the clones by absolute path (`cd` per command) and never
+  edits files in the master. Never `reset --hard`, and never write files by hand in the master.
 - **Build output stays in each work folder** (`target/`, `web/node_modules`, `web/dist`,
   `web/src/wasm/pkg`, `target/e2e-logs`, `target/browser-smoke`, `.codegraph/`).
-  - The committed `.cargo/config.toml` sets `jobs = 4` (development machine) and optionally includes
-    the gitignored `.cargo/config.local.toml`.
+  - The committed `.cargo/config.toml` sets no job limit and optionally includes the gitignored
+    `.cargo/config.local.toml` (machine-specific settings such as `jobs`).
   - In the master, `guard-master` writes that file with a `rustc-wrapper`
     (`.cargo/refuse-build.cmd`) that prints a refusal and exits 1, so Cargo cannot build there.
 - **Guards:** `tools/lib/work-folder.mjs` (`assertWorkFolder`) refuses in a checkout whose role
@@ -82,8 +82,7 @@ that is published is the same tree that is being built and edited.
     `DEFAULT_BIND` for real hosting and the dual-stack WebTransport path. This stops Windows
     from asking to allow every new hashed test binary in the firewall.
 - **Memory and index:** project memory (`.claude/memory/`) is edited in win1 and reaches the
-  master through `main`. The master's gitignored `.claude/settings.local.json` sets
-  `autoMemoryDirectory` to win1's memory folder. `codegraph init` runs in win1.
+  master through `main`. `codegraph init` runs in win1.
 - **Handoff:** the project memory `.claude/memory/next-steps.md` (first line of `MEMORY.md`, so
   every new session loads it) is the committed state of every open change, the open questions
   and the next action. It is updated after every step and reaches the master through `main`.

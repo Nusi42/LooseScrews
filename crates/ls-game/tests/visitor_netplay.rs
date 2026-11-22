@@ -400,7 +400,7 @@ fn drones_find_their_targets_on_generated_levels() {
     use ls_game::ls_sim::{CueKind, Event, PlayerId, ShipType};
     let mut report = Vec::new();
     let mut worst_secs = [0.0f32; 2];
-    // Wall time of every step while a drone flies (development machine: a
+    // Wall time of every step while a drone flies (busy machine: a
     // report, not an assertion).
     let mut step_us: Vec<u128> = Vec::new();
     let mut slow: Vec<String> = Vec::new();

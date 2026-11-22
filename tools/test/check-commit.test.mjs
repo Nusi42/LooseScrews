@@ -54,12 +54,11 @@ test("only the Claude co-author and sign-off trailers are allowed", () => {
   bad("fix: x\n\nCo-Authored-By: Claude <noreply@anthropic.com>", /trailer/);
 });
 
-test("logistics, process jargon and local names are refused", () => {
+test("logistics and process jargon are refused", () => {
   const terms = [
     "win2", "WIN11", "winN", "WINn", "work folder", "master", "lead", "fast-forward", "origin/main", "WIP",
     "work in progress", "wave", "waves", "work package", "WP17", "contract", "contracts", "slots", "M5", "C06", "I3",
-    "CQ-12", "SSOT", "ODR", "DRY", "owner", "session", "next-steps", "orchestrator", ["co", "lent"].join(""),
-    ["One", "Drive"].join(""), ["Self", "Made"].join(""), ["Claude", "Session"].join("-"),
+    "CQ-12", "SSOT", "ODR", "DRY", "owner", "session", "next-steps", "orchestrator", ["Claude", "Session"].join("-"),
   ];
   for (const t of terms) bad(`fix: x\n\nabout ${t} here`, /is not allowed in a commit message/);
 });

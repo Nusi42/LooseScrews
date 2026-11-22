@@ -1,6 +1,6 @@
 ---
 name: review-pages
-description: Share docs as commentable HTML pages, send screenshots after each milestone and wave
+description: Documents for review go out as published, commentable pages; screenshots after each milestone and integrated wave
 metadata:
   type: feedback
 ---

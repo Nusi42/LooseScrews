@@ -77,9 +77,6 @@ export const FORBIDDEN = [
   [/\bClaude-Session\b/gi, "a session reference"],
   [/\bnext-steps\b/gi, "process jargon"],
   [/\borchestrators?\b/gi, "process jargon"],
-  [/\bloosescrews\b/gi, "the old project name"],
-  [/\bone ?drive\b/gi, "a local path"],
-  [/\bself ?made\b/gi, "a local path"],
 ];
 
 const URL = /\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)[^\s<>"'`)\]]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<>"'`)\]]*/gi;

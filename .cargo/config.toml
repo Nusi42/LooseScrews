@@ -4,6 +4,3 @@
 # (`node tools/work-folders.mjs guard-master`), so nothing is built there.
 include = [{ path = "config.local.toml", optional = true }]
 
-[build]
-# Development machine: leave cores for other work.
-jobs = 4

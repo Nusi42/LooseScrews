@@ -12,7 +12,7 @@ Decision: the WebRTC fallback and the WebGL2 renderer are dropped. Every support
 M5 also takes over every carried-over item that [implementation-plan.md §8](implementation-plan.md#carried-over-items) schedules into M5: the bandwidth worst case, the exact lag-compensation view tick, hosted CI (declined), wall-clock tick timing, the Chrome `powerPreference` warning, reference mid-GPU timings (measured by the maintainer on real hardware, outside the M5 packages), and the kill-cam after your own death. It also takes the security and robustness gaps found in M3, and the M4 exceptions and leftovers.
 
 Requirements taken before planning:
-- The standing bar for everything visual: the first impression must be strong. This applies to the desktop app as much as to new effects. Every package that draws something adds gallery scenes and sends before/after shots for the visual review.
+- The standing bar for everything visual: the first impression must be strong. This applies to the desktop app as much as to new effects. Every package that draws something adds gallery scenes and publishes before/after shots for the visual review.
 - Browser automation stays headless and injects `tools/browser-smoke/fake-pointer-lock.mjs` on every page, scratch scripts included. That covers the gallery, the smoke and anything that drives the desktop app's web view.
 - M4 closed with the own-death kill-cam moved here under M4's cut order, and the grumpy mood's extra cave-ins not yet built. Decision: both are first-wave items (question 11).
 
@@ -47,7 +47,7 @@ Out of scope (M6 or later, or outside the milestones): coop modes, cosmetics sto
 - **Secure context.** WebGPU *and* WebTransport need a secure context. A page opened as `http://<LAN-IP>:7777` shows the "needs WebGPU" error screen (`web/src/ui/errorScreen.ts`), not only a WebSocket fallback. Public hosting therefore needs HTTPS with a real domain: the hosting guide documents a Caddy reverse proxy.
 - **Renderer.** WebGPU only, about 19,000 lines in `web/src/renderer/` (TS including the shader builders; about 4,200 lines of WGSL builders in `shaders/`). It has two compute pipelines (the light froxel masks in `lights.ts` and the rock texture generation in `rockTextures.ts`) and storage buffers read in fragment shaders (the light masks). It renders into `rgba16float` with MSAA 4x, uses `timestamp-query` when present, and selects quality presets high/medium/low automatically. `initGpu` (`gpu.ts`) throws `GpuUnavailableError`, and there is no other backend. Gallery: 173 scenes. Integrated-GPU floor (M4 D5, a 2-CU integrated GPU, 1080p high): median 24.7 ms, p90 60.2 ms, sunlit caves about 60 ms.
 - **Server.** `ls-server` serves static files, `/ws`, `/cert-hash` and the `/api/...` JSON API on one TCP port, and WebTransport on UDP. It has no health or metrics endpoints (only `tick stats` log lines), handles only Ctrl+C (no drain), and has no TLS for HTTP. `ls-directory` is plain HTTP, in-memory, with per-IP rate limits but no forwarded-for handling. Tick times are wall clock (`stats.rs`).
-- **Machine and repo.** Every recorded run so far is on Windows. There is no Docker, no Nomad, no `gh`; the Rust targets installed are the Windows ones and `wasm32-unknown-unknown`. The repo has no hosted remote: `origin` of the work folders is the local master.
+- **Platforms and repo.** Every recorded run so far is on Windows; the project builds for Windows and `wasm32-unknown-unknown`. Nothing in the repo needs Docker, Nomad or `gh` yet. `origin` of the work folders is the master checkout.
 - **Bandwidth.** 32 busy ships with about 100 projectiles in flight: whole deltas average 392-405 / 476-491 / 544-560 B against 2 / 4 / 6-tick baselines (budget 576 B per snapshot). The busiest reach 471-482 / 565-612 / 614-683 B. New projectiles are about 10 B each, mostly a 43-bit velocity residual and a 28-bit position residual. No live room has had more than 8 bots (plus Welcome probes).
 - **Lag compensation.** The shooter's view tick is estimated from the acked snapshot (under one tick of error on average; game-glue.md).
 - **Identity and lobby.** No accounts. A browser keeps a public id and a private token. Presence comes from `POST /api/presence` polls, not from the game connection. `/api/duel/answer` and the party `player` tag take no token, and the roster lists any id that polls.
@@ -163,7 +163,7 @@ Package ids are kept stable: A5 (WebRTC fallback), A7 (WebGL2 spike and seam), B
 Rules for every package:
 - Build with `CARGO_TARGET_DIR=target/pkg` (the desktop workspace too). The lead deletes `target/` in the package folders after each green wave.
 - Browser runs are headless only, with `tools/browser-smoke/fake-pointer-lock.mjs` on every page, scratch scripts included. Automation never shows the desktop app on screen (§3.1 Testing).
-- Packages that draw: gallery scenes, before and after runs (`gallery.mjs --label <pkg>-before|after`), within budget; the lead sends the shots for the visual review after each integrated wave.
+- Packages that draw: gallery scenes, before and after runs (`gallery.mjs --label <pkg>-before|after`), within budget; the lead publishes the shots for the visual review after each integrated wave.
 - Packages that add a server flag update `--help` and leave the hosting guide to D3. Tests bind `127.0.0.1` (port 0 where possible).
 - Credentials (cloud, DNS, GitHub, signing) are never written to the repo, the memory or a package prompt.
 
@@ -256,9 +256,9 @@ Acceptance (wave D): §6.
 | --- | --- |
 | Players whose browser or GPU lacks WebGPU cannot play | WebGPU ships in the browsers the game supports. The error screen names the requirement and the supported browsers, and the desktop app (WebView2) has WebGPU on Windows. A WebGL2 renderer stays out of scope |
 | The desktop app cannot be tested headless like the browser | The bridge is tested without a window. The desktop smoke uses a never-shown window. The maintainer's install-and-play test is part of the criteria, and automation never opens a visible window |
-| Unsigned builds trigger SmartScreen | Tester builds only; the player manual explains the warning. Signing comes with the maintainer's distribution setup, close to the finished product |
-| Linux builds need a Linux environment | A local Linux environment (no hosted CI, question 9). Without it, the deployment artifacts stay Windows-tested and the Linux build moves to the maintainer's hosting setup |
-| Credentials | M5 needs none: no cloud account, no rented machine, no signing keys (questions 1, 6, 10). Credentials stay with the maintainer and never reach the repo, the memory or a package prompt |
+| Unsigned builds trigger SmartScreen | Tester builds only; the player manual explains the warning. Signing comes with the distribution setup, close to the finished product |
+| Linux builds need a Linux environment | Linux builds run in a local Linux environment (no hosted CI, question 9). Without one, the deployment artifacts stay Windows-tested and the Linux build moves to the hosting setup |
+| Credentials | M5 needs none: no cloud account, no rented machine, no signing keys (questions 1, 6, 10). Credentials never reach the repo, the project notes or a package prompt |
 | Protocol 7 churns clients and bots together | One package (A3) owns the change with a day-one layout note; `Reject` stays frozen, so old clients show the update message |
 | New network endpoints (metrics, health, directory proof) widen the attack surface | Rate limits, size caps, no player data in metrics, D1's security review, the M3 hardening in the same milestone |
 | A busy development machine distorts timing and soaks | CPU-time measurement (A9) for every assertion; soaks only when the machine is confirmed quiet |

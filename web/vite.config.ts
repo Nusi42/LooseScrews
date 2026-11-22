@@ -2,7 +2,7 @@ import { createServer } from "node:net";
 import { defineConfig } from "vite";
 
 // Dev server: LS_DEV_PORT if set, else the preferred port 41873 (not Vite's
-// default 5173: other Vite projects run on this machine at the same time), else
+// default 5173, so it does not clash with other dev servers on that port), else
 // any free port; strictPort on the chosen one, loopback only (no firewall prompt).
 // The game server (ls-server) serves the built client on 7777. In dev, /ws and
 // /cert-hash are proxied to a local ls-server so "Play online" works from Vite

@@ -244,8 +244,8 @@ impl RemeshStats {
     }
 
     /// The dirty-set cost at quantile `q`. Unlike a remesh it cannot be
-    /// timed again (taking empties the set), so a preempted frame on the
-    /// development machine shows only in the maximum, not here.
+    /// timed again (taking empties the set), so a preempted frame on a
+    /// busy machine shows only in the maximum, not here.
     fn take_percentile(&self, q: f64) -> Duration {
         let mut t = self.takes.clone();
         t.sort();

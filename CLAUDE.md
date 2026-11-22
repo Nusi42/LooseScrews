@@ -38,7 +38,7 @@
 - Professional voice in docs and notes: requirements, decisions, review findings; "the maintainer", never quoted casual remarks
 - Licensing (`docs/adr/0003-licensing.md`): code AGPL-3.0-or-later, content (`data/`, `docs/media/`, the design doc) CC BY-NC-SA 4.0, contributions under the CLA in `CONTRIBUTING.md`; no GPL/LGPL/AGPL dependencies (`cargo deny check licenses`, `node tools/check-licenses.mjs`)
 - Never kill processes you didn't start
-- Development machine: cargo runs with `-j 4`; several cargo runs in one folder set `CARGO_TARGET_DIR=target/<your-area>`
+- Several cargo runs in one folder set `CARGO_TARGET_DIR=target/<your-area>`; a machine's `jobs` limit goes into the gitignored `.cargo/config.local.toml`
 - Python on Windows writes CRLF: open files with `newline=''`; write scripts to files, not heredocs with backslashes (the shell eats `\\`)
 - Automated browsers (smoke, gallery, README recordings, any puppeteer script, also throwaway ones) run headless only and inject `tools/browser-smoke/fake-pointer-lock.mjs` (`page.evaluateOnNewDocument(fakePointerLock)`): otherwise windows pop up and even headless Chrome captures the maintainer's mouse
 - Tests, bots, e2e and smoke bind `127.0.0.1` (port 0 where possible); `tools/check-binds.mjs` fails on wildcard binds

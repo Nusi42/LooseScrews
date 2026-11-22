@@ -160,7 +160,7 @@ export function git(cwd, args, { check = true } = {}) {
  * Untracked or ignored paths that {@link cleanWorkFolder} keeps: the folder's local settings and
  * `node_modules` (pre-push runs the web typecheck, and a reinstall costs more than it saves).
  */
-export const CLEAN_KEEP = [ENV_LOCAL, ".claude/settings.local.json", "CLAUDE.local.md", ".codegraph/", "node_modules/"];
+export const CLEAN_KEEP = [ENV_LOCAL, ".cargo/config.local.toml", ".claude/settings.local.json", "CLAUDE.local.md", ".codegraph/", "node_modules/"];
 
 /**
  * The commits only the work folder at `folder` holds: their change is not in `origin/main`

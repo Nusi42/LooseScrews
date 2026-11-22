@@ -685,7 +685,7 @@ Cost (gallery `architect-*`, high-end desktop GPU, 1080p "high"): `mode` 0.03-0.
 0.02-0.06 ms (the ink at its thickest 0.05 ms); the map view draws far more terrain (`terrain`
 1.0-1.3 ms for 1.8-2.0 M triangles over a whole cave level against 0.2 ms in a tunnel), still
 well inside the 4 ms terrain share. Estimated on the reference mid GPU (factor about 10):
-mode and particles 0.3-0.9 ms together, within the 1.0 ms event-visuals share. On this machine's
+mode and particles 0.3-0.9 ms together, within the 1.0 ms event-visuals share. On the development machine's
 integrated GPU (D5, `--power low`) the early clip, the front-to-back order and the map view's
 `DETAIL` 0 took `architect-overview` from 58.2 to 47.9 ms (terrain 53.7 to 43.4 ms); the
 integrated GPU is about 69x slower than the high-end desktop GPU there (milestone plan, D5).

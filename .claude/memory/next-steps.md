@@ -22,10 +22,9 @@ metadata:
 - The pre-push fast subset was flaky under load (failed three times on doc-only commits, passed on retry); keep failed step logs to find the test.
 
 **Next steps, in order**
-1. Remove personal setup details from the published history: a prepared rewrite of every commit waits for the maintainer's go to force-push `main`; afterwards every work folder is re-pointed to the rewritten history.
-2. Run the 8 audit fix packages and package J as one wave (`docs/code-quality-audit.md` §4, integration order E, A, B, C, D, G, H, I, J, each rebased onto WIN1; J brings the Squeeze remesh benchmark's p99 under 3 ms so the full check is green again), integrate, full check, fast-forward `main`, then `node tools/work-folders.mjs clean` the package folders.
-3. Then milestone 5 wave A (`docs/milestone-5-plan.md` §5: A3, A2, A4, A9, A6, A8, A1).
-4. Maintainer: review comments, audio check (`?audio=demo`).
+1. Run the 8 audit fix packages and package J as one wave (`docs/code-quality-audit.md` §4, integration order E, A, B, C, D, G, H, I, J, each rebased onto WIN1; J brings the Squeeze remesh benchmark's p99 under 3 ms so the full check is green again), integrate, full check, fast-forward `main`, then `node tools/work-folders.mjs clean` the package folders.
+2. Then milestone 5 wave A (`docs/milestone-5-plan.md` §5: A3, A2, A4, A9, A6, A8, A1).
+3. Maintainer: review comments, audio check (`?audio=demo`).
 
 
 **Why:** a new session must know the state without re-deriving it; this file survives the session.

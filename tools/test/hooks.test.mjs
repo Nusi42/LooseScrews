@@ -10,8 +10,8 @@ import { MAX_LINES, plan, runChecks, shortReport } from "../lib/run-checks.mjs";
 import { afterEdit, cleanNote, isMemoryNote, withoutHarnessKeys } from "../lib/after-edit.mjs";
 import { REPO_ROOT } from "../lib/work-folder.mjs";
 import { AFTER_EDIT, checkoutOf, editedFile } from "../post-edit.mjs";
-import { commitRaw, git, listFile, tempRepo } from "./git-fixture.mjs";
-import { FIXTURE_LIST } from "./private-list-fixture.mjs";
+import { commitRaw, git, tempRepo } from "./git-fixture.mjs";
+import { FIXTURE_IDENTITY, writeFixture } from "./private-list-fixture.mjs";
 
 const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
 
@@ -169,12 +169,12 @@ test("the post-edit loader hands the file to the edited checkout's own after-edi
 });
 
 /** Runs the commit-msg hook in `repo` on `message` as `ident`; resolves to { code, stderr }. */
-function commitMsg(repo, message, ident, list) {
+function commitMsg(repo, message, ident, listEnv) {
   const file = path.join(repo, "MSG");
   fs.writeFileSync(file, message);
   const [, name, email] = /^(.*) <(.*)>$/.exec(ident);
   const env = {
-    ...process.env, LS_PRIVATE_LIST: list,
+    ...process.env, ...listEnv,
     GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email,
   };
   const r = spawnSync("node", [path.join(REPO_ROOT, "tools", "hooks", "commit-msg.mjs"), file], { cwd: repo, env, encoding: "utf8" });
@@ -183,13 +183,15 @@ function commitMsg(repo, message, ident, list) {
 
 test("commit-msg checks the message, merges and both identities", () => {
   const repo = tempRepo();
-  const list = listFile(FIXTURE_LIST);
-  const none = path.join(repo, "no-list.json");
-  const pub = `${FIXTURE_LIST.publicIdentity.name} <${FIXTURE_LIST.publicIdentity.email}>`;
+  const fixture = writeFixture();
+  const list = fixture.env;
+  const none = { LS_PRIVATE_PATTERNS: path.join(repo, "no-patterns.txt"), LS_PUBLIC_IDENTITY: path.join(repo, "no-identity.json") };
+  const pub = `${FIXTURE_IDENTITY.publicIdentity.name} <${FIXTURE_IDENTITY.publicIdentity.email}>`;
   assert.equal(commitMsg(repo, "feat(sim): add the tether\n# comment\n", pub, list).code, 0);
   const wrongWho = commitMsg(repo, "feat(sim): add the tether\n", "Jane Roe <jane.roe@example.org>", list);
   assert.equal(wrongWho.code, 1);
-  assert.match(wrongWho.stderr, /author name contains a name from the private list/);
+  assert.match(wrongWho.stderr, /author name matches private pattern \S*private-patterns\.txt:3\n/);
+  assert.match(wrongWho.stderr, /author email matches private pattern \S*private-patterns\.txt:4\n/);
   assert.match(wrongWho.stderr, /committer is not the public identity/);
   assert.doesNotMatch(wrongWho.stderr, /Jane|Roe/);
   assert.equal(commitMsg(repo, "feat(sim): add the tether\n", "Any One <a@example.org>", none).code, 0);
@@ -206,5 +208,5 @@ test("commit-msg checks the message, merges and both identities", () => {
   assert.equal(commitMsg(repo, "Merge the tether gadget\n", pub, list).code, 0);
   assert.equal(commitMsg(repo, "feat: not a merge subject\n", pub, list).code, 1);
   fs.rmSync(repo, { recursive: true, force: true });
-  fs.rmSync(path.dirname(list), { recursive: true, force: true });
+  fs.rmSync(fixture.dir, { recursive: true, force: true });
 });

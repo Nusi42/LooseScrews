@@ -23,8 +23,10 @@ without anyone noticing. The rule has to be enforced by the build itself.
 
 - **Forbidden in shipped files:** the builder's home folder and user name, the checkout path
   (and the master checkout it came from), cloud-sync folder names, the Cargo home (registry
-  sources), the rustup home and the toolchain sysroot, target and temp folders, and every value
-  of the private list. Allowed: the public GitHub account name and the repository URL.
+  sources), the rustup home and the toolchain sysroot, target and temp folders, and anything a
+  private pattern matches (the pattern files of ADR 0002, searched as regular expressions over
+  the bytes decoded as UTF-8 and as UTF-16LE at both byte alignments; a finding names the
+  pattern's file and line, never the value). Allowed: the public GitHub account name and the repository URL.
 - **Remap at build time.** Every Rust build of shipped output runs with
   `--remap-path-prefix=<from>=<neutral>` for the checkout (`/loose-screws`), the target folder
   (`/loose-screws/target`), the Cargo home (`/cargo`), the rustup home (`/rustup`) and the
@@ -71,7 +73,7 @@ without anyone noticing. The rule has to be enforced by the build itself.
 - Release builds use other rustflags than `cargo test --release` and plain release builds in
   the same target folder, so Cargo rebuilds what they share when one follows the other.
 - A builder whose checkout, Cargo home or temp folder sits somewhere new is covered without
-  configuration; the private list adds machine-specific names (sync folders, other projects).
+  configuration; the repository's pattern file adds machine-specific names (sync folders).
 - A dependency that writes its own manifest folder (`env!("CARGO_MANIFEST_DIR")`) into
   non-test code is not remapped by rustc; the scan finds it and the build fails until it is
   dealt with. The workspace's own uses are all in tests.

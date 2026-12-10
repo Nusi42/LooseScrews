@@ -5,7 +5,7 @@
 //   tsc --noEmit (web)         web/**/*.ts (whole project; tsc 7 is fast)
 //   check-binds                code and config files
 //   line endings               no CR except *.ps1 (.gitattributes: LF)
-//   private information        no git email, OS user name, user-home paths, session links or private-list values (tools/check-private.mjs)
+//   private information        no git email, OS user name, user-home paths, session links or private-pattern matches (tools/check-private.mjs)
 //   generated reference docs   data/{weapons,ships,gadgets,rulesets}/*, web/src/rules/catalog.ts, the generator
 // Build output (target/, node_modules/, dist/, the wasm pkg) is never checked.
 

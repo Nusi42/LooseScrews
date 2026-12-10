@@ -166,7 +166,7 @@ test("the pushed commits are checked; deletions and commits already on the remot
   assert.deepEqual(pushProblems(repo, `refs/heads/gone ${ZERO} refs/heads/gone ${good}`, FIXTURE_LIST), []);
   const problems = pushProblems(repo, line(merge), FIXTURE_LIST);
   assert.ok(problems.some((p) => p.startsWith(badMsg.slice(0, 10)) && /message: the subject is not/.test(p)), problems.join("\n"));
-  assert.ok(problems.some((p) => p.startsWith(badWho.slice(0, 10)) && /author name contains a name from the private list/.test(p)));
+  assert.ok(problems.some((p) => p.startsWith(badWho.slice(0, 10)) && /author name matches private pattern fixture:1$/.test(p)));
   assert.ok(!problems.some((p) => p.startsWith(merge.slice(0, 10)) || p.startsWith(good.slice(0, 10))));
   assert.ok(problems.every((p) => !/Jane|Roe/.test(p)));
   // The linear-history check: the merge is refused; an old merge already on the remote is not.

@@ -8,7 +8,7 @@ Windows works); PowerShell differences are noted where they matter.
 
 Decision records: [adr/0001-master-repo-and-work-folders.md](adr/0001-master-repo-and-work-folders.md)
 (master and work folders) and [adr/0002-public-repository.md](adr/0002-public-repository.md)
-(checkout role, private list, commit rules). A plain clone needs none of this: without any
+(checkout role, private patterns, commit rules). A plain clone needs none of this: without any
 local configuration it builds, tests and commits normally. The maintainer works with one
 **master** checkout and several **work folders**:
 
@@ -140,28 +140,43 @@ tracked files (pre-push, `tools/ci.*`); never bypass it. Built in, without any c
 the git user email, the OS user name as a path segment, absolute user-home paths, `claude.ai`
 links, `Claude-Session` trailer lines and `originSessionId` front matter lines.
 
-The **private list** adds the values that must never appear. It lives outside the repository:
-`$LS_PRIVATE_LIST`, else `~/.config/loose-screws/private-list.json`; a missing file means only
-the built-in checks run. Format (all fields optional):
+The **private patterns** add the values that must never appear. They live outside the
+repository, in plain-text files of JavaScript regular expressions, one per line, matched
+case-insensitively (compiled with the flags `giu`; `(?-i:...)` makes a part case-sensitive,
+`\p{...}` classes work); blank lines and lines starting with `#` are ignored. Write a whole-word
+pattern with lookarounds, e.g. `(?<![\p{L}\p{N}_])<word>(?![\p{L}\p{N}_])`. The files, in
+order of precedence:
+
+1. `$LS_PRIVATE_PATTERNS`: a list of files separated by the platform's path delimiter (`;` on
+   Windows, `:` elsewhere);
+2. else every value of the git config key `privacy.patternsFile` (multi-valued, read in the
+   checkout; `~` is expanded): `git config --add privacy.patternsFile <file>`;
+3. else the two default files:
+   - `~/.config/common/private-patterns.txt`, shared by all of the maintainer's repositories. It
+     holds only what is private everywhere (names, addresses, the OS user name, home paths) and
+     is changed only with the maintainer's OK;
+   - `~/.config/loose-screws/private-patterns.txt`, this repository's own patterns.
+
+A missing file is skipped; with no file at all only the built-in checks run. A line that is no
+valid regular expression stops the check with an error naming its file and line (never its
+text). Names of the maintainer's public projects never go into any pattern file: they are meant
+to be named. A finding names the scanned file and line and the matching pattern's file and
+line, e.g. `docs/x.md:12: matches private pattern ~/.config/common/private-patterns.txt:3`,
+never the matched value, not even masked.
+
+The **public identity** (public values only) lives in `$LS_PUBLIC_IDENTITY`, else
+`~/.config/loose-screws/public-identity.json`; a missing file means no identity checks:
 
 ```json
 {
-  "names": ["<full name>"],
-  "nameParts": ["<first or last name>"],
-  "emails": ["<address>"],
-  "accountNames": ["<login or account name>"],
-  "projects": ["<other project names>"],
-  "caseSensitive": ["<words matched with their case>"],
   "handle": "<GitHub handle>",
   "publicIdentity": { "name": "<public commit name>", "email": "<GitHub noreply address>" }
 }
 ```
 
-Names, name parts, emails, account names and projects match as whole words, ignoring case;
-`caseSensitive` entries as whole words with their case. The handle may only appear as the
-GitHub noreply address (`<digits>+<handle>@users.noreply.github.com`) and in
-`github.com/<handle>/...` URLs. Findings name the kind of value and show it masked (first and
-last character), never the value itself.
+The handle may only appear as the GitHub noreply address
+(`<digits>+<handle>@users.noreply.github.com`) and in `github.com/<handle>/...` URLs; the public
+email is exempt from the git-email finding.
 
 ### Commit messages and identity
 
@@ -181,12 +196,12 @@ are `tools/check-commit.mjs` (commit-msg and pre-push).
   `Signed-off-by: <name> <email>` lines (`git commit -s`).
 - **Not in a message:** internal logistics (work-folder names and branches, remote-tracking
   refs, "work in progress"), process jargon (internal package and milestone codes, agent and
-  session vocabulary), URLs other than `github.com/Nusi42/LooseScrews`, and anything from the
-  private list. The refusal names the offending term.
-- **Identity:** when the private list has a `publicIdentity`, author and committer must be
-  exactly that name and email; no identity may match the private list. Set it per checkout with
-  `git config user.name` / `git config user.email` (`create` copies them into a new work
-  folder). Without a private list only an empty email is refused.
+  session vocabulary), URLs other than `github.com/Nusi42/LooseScrews`, and anything a private
+  pattern matches. The refusal names the offending term (for a pattern its file and line).
+- **Identity:** when the public identity file has a `publicIdentity`, author and committer must
+  be exactly that name and email; no identity may match a private pattern. Set it per checkout
+  with `git config user.name` / `git config user.email` (`create` copies them into a new work
+  folder). Without a public identity only an empty email and pattern matches are refused.
 
 **Ports and binds.** The Vite dev server prefers 127.0.0.1:41873, takes any free port when that
 one is busy, and `LS_DEV_PORT` forces a port. Tests, bots, e2e and the smoke test bind
@@ -241,7 +256,7 @@ Everything honours it: `build-wasm.mjs` resolves a relative path against the rep
 
 Shipped files (binaries, WASM, the web bundle, archives, installers, deployment artifacts, release
 notes) must not reveal the machine they were built on: no home folder or user name, checkout,
-Cargo or rustup home, sysroot, target or temp folder, cloud-sync folder or private-list value
+Cargo or rustup home, sysroot, target or temp folder, cloud-sync folder or private-pattern match
 ([adr/0006-release-privacy.md](adr/0006-release-privacy.md)). The build enforces it: shipped
 output is built only through these commands, which remap every local path to a neutral one and
 then scan what they produced, failing on any finding.
@@ -267,8 +282,9 @@ node tools/scan-release.mjs <file-or-folder>...                # scan anything e
   letter; it unpacks zip archives (nested too) and gzip streams. It reports file, offset,
   encoding and kind, never the value. A user name of 4 or more characters matches as a whole
   word; shorter and generic names (`dev`, `user`, `admin`, `root`, `runner`, ...) only as a path
-  segment; paths with fewer than two segments (`/tmp`) are not searched. The private list
-  ([above](#private-information)) adds its values.
+  segment; paths with fewer than two segments (`/tmp`) are not searched. The private patterns
+  ([above](#private-information)) are searched as regular expressions over the bytes decoded as
+  UTF-8 and as UTF-16LE at both byte alignments; a finding names the pattern's file and line.
 - **Release checklist.** Build the binaries and the web client with the commands above (the
   full check runs both), package them, then run `node tools/scan-release.mjs` on every finished
   package (archive, installer, deployment folder) and on the release notes before anything is

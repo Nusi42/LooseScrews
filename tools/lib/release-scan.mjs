@@ -2,16 +2,18 @@
 // machine it was built on. Reads every file byte for byte and searches it for this
 // machine's values in UTF-8 and UTF-16LE: the home folder, the user name, the checkout
 // and the master checkout it came from, the Cargo and rustup homes, the toolchain's
-// sysroot, the target and temp folders, cloud-sync folder names, and the private list
-// (tools/check-private.mjs loads it). Zip archives (nested ones too) are unpacked and
-// gzip streams inflated with node:zlib. A finding names the file, the offset and the kind
-// of value, never the value. Paths match case-insensitively, with either separator (and
-// the doubled backslash of JSON or JS strings), without their drive letter.
+// sysroot, the target and temp folders, cloud-sync folder names, and the private patterns
+// (tools/check-private.mjs loads them; searched as regular expressions over the bytes
+// decoded as UTF-8 and as UTF-16LE at both byte alignments). Zip archives (nested ones
+// too) are unpacked and gzip streams inflated with node:zlib. A finding names the file,
+// the offset and the kind of value (for a pattern its file and line), never the value.
+// Paths match case-insensitively, with either separator (and the doubled backslash of
+// JSON or JS strings), without their drive letter.
 // User-name rule: a name of 4 or more characters that is not a generic placeholder
 // matches as a whole word; a shorter or generic name (`dev`, `user`, `runner`, ...)
 // matches only as a path segment (between separators), because as a word it also
 // appears in ordinary text and code.
-//   machineNeedles(opts)           the needles for this machine (plus the private list)
+//   machineNeedles(opts)           the needles for this machine (plus the private patterns)
 //   scanBuffer(buf, needles)       findings in one buffer, archives unpacked
 //   scanPaths(paths, needles)      findings in files and folders (recursively)
 //   assertClean(paths, label)      exits the process with a report on any finding
@@ -22,7 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 
-import { LIST_KINDS, PLACEHOLDER_USERS, loadPrivateList } from "../check-private.mjs";
+import { PLACEHOLDER_USERS, loadPrivateList, patternKind } from "../check-private.mjs";
 import { cargoHome, rustupHome, sysroot, targetDir } from "./release-flags.mjs";
 import { masterOf } from "./push-plan.mjs";
 import { REPO_ROOT } from "./work-folder.mjs";
@@ -43,8 +45,8 @@ export const KINDS = {
 };
 
 /**
- * Cloud-sync folder names, matched as a path segment (after a separator). The private list
- * adds the names used on the maintainer's machines; a sync folder under the home folder is
+ * Cloud-sync folder names, matched as a path segment (after a separator). The private
+ * patterns add the names used on the maintainer's machines; a sync folder under the home folder is
  * found as the home folder anyway.
  */
 export const CLOUD_FOLDERS = ["Dropbox", "Google Drive", "My Drive", "iCloud Drive", "iCloudDrive", "Nextcloud", "ownCloud", "pCloud Drive", "Box Sync"];
@@ -89,16 +91,12 @@ export function userNeedles(name) {
   return out;
 }
 
-/** Needles for the private list's word fields (the GitHub handle is public in its GitHub forms and not searched). */
-export function listNeedles(list) {
-  if (!list) return [];
-  const out = [];
-  for (const [field, kind] of Object.entries(LIST_KINDS)) {
-    for (const v of Array.isArray(list[field]) ? list[field] : []) {
-      if (typeof v === "string" && v.trim() !== "") out.push({ text: v.trim(), kind, caseless: field !== "caseSensitive", word: true });
-    }
-  }
-  return out;
+/**
+ * Needles for the private list's patterns: { re, kind } (the GitHub handle is public in its
+ * GitHub forms and not searched).
+ */
+export function patternNeedles(list) {
+  return (list?.patterns ?? []).map((p) => ({ re: p.re, kind: patternKind(p) }));
 }
 
 /**
@@ -120,9 +118,10 @@ export function needlesFor(values) {
   for (const [key, p] of paths) if (p) out.push(...pathNeedles(p, KINDS[key]));
   for (const u of new Set((values.users ?? []).filter(Boolean))) out.push(...userNeedles(u));
   for (const name of CLOUD_FOLDERS) for (const s of SEPS) out.push({ text: s + name, kind: KINDS.cloud, caseless: true, word: true });
-  out.push(...listNeedles(values.list));
+  out.push(...patternNeedles(values.list));
   const seen = new Set();
   return out.filter((n) => {
+    if (n.re) return true;
     const key = `${n.caseless ? n.text.toLowerCase() : n.text}\0${n.kind}`;
     return !seen.has(key) && seen.add(key);
   });
@@ -148,7 +147,7 @@ export function machineValues(root = REPO_ROOT, env = process.env) {
     rustupHome: rustupHome(env),
     sysroot: sysroot(root),
     temps,
-    list: loadPrivateList(env),
+    list: loadPrivateList(env, home, root),
   };
 }
 
@@ -184,11 +183,35 @@ function after(buf, end, utf16) {
 /** The needle's leading or trailing character is a separator: no word test on that side. */
 const isSep = (ch) => ch === "\\" || ch === "/";
 
+/**
+ * The buffer's text views for pattern needles: [{ encoding, text, offset(index, match) }],
+ * UTF-8 and UTF-16LE at byte alignments 0 and 1; offsets are byte offsets into `buf`.
+ */
+function textViews(buf) {
+  const utf8 = buf.toString("utf8");
+  const views = [{ encoding: "utf-8", text: utf8, offset: (i) => Buffer.byteLength(utf8.slice(0, i)), length: (m) => Buffer.byteLength(m) }];
+  for (const align of [0, 1]) {
+    if (buf.length - align < 2) continue;
+    views.push({ encoding: "utf-16le", text: buf.subarray(align).toString("utf16le"), offset: (i) => 2 * i + align, length: (m) => 2 * m.length });
+  }
+  return views;
+}
+
 /** Raw findings [{ offset, length, kind, encoding }] of `needles` in one buffer (no archives). */
 function searchBuffer(buf, needles) {
   const lower = asciiLower(buf);
   const out = [];
+  let views;
   for (const n of needles) {
+    if (n.re) {
+      views ??= textViews(buf);
+      for (const v of views) {
+        for (const m of v.text.matchAll(n.re)) {
+          if (m[0] !== "") out.push({ offset: v.offset(m.index), length: v.length(m[0]), kind: n.kind, encoding: v.encoding });
+        }
+      }
+      continue;
+    }
     for (const [encoding, utf16] of [
       ["utf-8", false],
       ["utf-16le", true],

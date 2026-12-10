@@ -12,23 +12,23 @@ import { test } from "node:test";
 
 import { publishCommand } from "../lib/push-plan.mjs";
 import { REPO_ROOT } from "../lib/work-folder.mjs";
-import { git, listFile } from "./git-fixture.mjs";
-import { FIXTURE_LIST } from "./private-list-fixture.mjs";
+import { git } from "./git-fixture.mjs";
+import { FIXTURE_IDENTITY, FIXTURE_PATTERNS, writeFixture } from "./private-list-fixture.mjs";
 
 const ZERO = "0".repeat(40);
 const NETWORK_URL = "https://github.com/example/repo.git";
 
 /**
  * A master and a work folder cloned from it, with this checkout's hooks and the private list
- * `privateList`; runs `body`, then cleans up.
+ * `privateList` ({ patterns, identity }); runs `body`, then cleans up.
  */
-function withRepos(body, privateList = FIXTURE_LIST) {
+function withRepos(body, privateList = { patterns: FIXTURE_PATTERNS, identity: FIXTURE_IDENTITY }) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "ls-push-hook-"));
-  const list = listFile(privateList);
-  const { name: PUBLIC_NAME, email: PUBLIC_EMAIL } = privateList.publicIdentity;
+  const fixture = writeFixture(privateList.patterns, privateList.identity);
+  const { name: PUBLIC_NAME, email: PUBLIC_EMAIL } = privateList.identity.publicIdentity;
   try {
     const hooks = path.join(REPO_ROOT, ".githooks");
-    const env = { ...process.env, LS_PRIVATE_LIST: list };
+    const env = { ...process.env, ...fixture.env };
     delete env.LS_CHECKOUT_ROLE;
     const configure = (dir) => {
       for (const [key, value] of [["user.name", PUBLIC_NAME], ["user.email", PUBLIC_EMAIL], ["core.hooksPath", hooks], ["commit.gpgsign", "false"]]) {
@@ -74,7 +74,7 @@ function withRepos(body, privateList = FIXTURE_LIST) {
     body({ base, master, work, hooked, commit, merge, prePush });
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
-    fs.rmSync(path.dirname(list), { recursive: true, force: true });
+    fs.rmSync(fixture.dir, { recursive: true, force: true });
   }
 }
 
@@ -157,12 +157,12 @@ test("the master's publish refuses merge commits and commits that break the rule
 
 /**
  * A private list with fresh random values: the publish runs the hook checkout's own
- * private-information check over its tracked files, whose tests hold FIXTURE_LIST's values.
+ * private-information check over its tracked files, whose tests hold the fixture's values.
  */
 function freshList() {
   const handle = `P${randomBytes(6).toString("hex")}`;
   const name = `N${randomBytes(6).toString("hex")}`;
-  return { names: [`${name} X`], nameParts: [name], emails: [], accountNames: [], projects: [], caseSensitive: [], handle, publicIdentity: { name: handle, email: `1+${handle}@users.noreply.github.com` } };
+  return { patterns: [`${name} X`, `(?-i:${name})`], identity: { handle, publicIdentity: { name: handle, email: `1+${handle}@users.noreply.github.com` } } };
 }
 
 test("the master publishes main and a release tag after the checks that build nothing", () => {

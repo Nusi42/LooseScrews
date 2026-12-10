@@ -25,10 +25,3 @@ export function commitRaw(repo, { parents = [], author, committer = author, mess
   const raw = [`tree ${tree}`, ...parents.map((p) => `parent ${p}`), `author ${author}`, `committer ${committer}`, "", message].join("\n");
   return git(repo, ["hash-object", "-t", "commit", "-w", "--stdin"], raw);
 }
-
-/** Writes `list` as a private-list file and returns its path. */
-export function listFile(list) {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "private-list-")), "list.json");
-  fs.writeFileSync(file, JSON.stringify(list));
-  return file;
-}

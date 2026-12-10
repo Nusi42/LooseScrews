@@ -15,6 +15,7 @@
 // push through. Never bypass it with `git push --no-verify`: fix the finding instead.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { IDENTITY_HINT, MESSAGE_HINT } from "../check-commit.mjs";
@@ -48,7 +49,7 @@ async function main(argv) {
     return 1;
   }
   console.log("\n==> pre-push: commit messages and identities");
-  const problems = pushProblems(root, stdin, loadPrivateList());
+  const problems = pushProblems(root, stdin, loadPrivateList(process.env, os.homedir(), root));
   if (problems.length) {
     console.error(`pre-push: push refused\n${problems.slice(0, 40).map((p) => `  ${p}`).join("\n")}`);
     console.error(`${MESSAGE_HINT}\n${IDENTITY_HINT}`);

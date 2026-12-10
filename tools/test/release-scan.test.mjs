@@ -11,9 +11,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 
-import { LIST_KINDS } from "../check-private.mjs";
 import { KINDS, countByKind, formatFinding, needlesFor, scanBuffer, scanPaths } from "../lib/release-scan.mjs";
-import { FIXTURE_LIST } from "./private-list-fixture.mjs";
+import { FIXTURE_LIST, fixtureSource } from "./private-list-fixture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const B = "\\";
@@ -106,10 +105,30 @@ test("too generic paths (one segment, like /tmp) are not searched; deeper temp f
   assert.deepEqual(kinds(Buffer.from("D:/scratch/tmp/a")), [KINDS.temp]);
 });
 
-test("private-list values match as words, case-sensitive ones with their case; the handle is not searched", () => {
-  assert.deepEqual(kinds(Buffer.from("made by jane roe")), [LIST_KINDS.names]);
-  assert.deepEqual(kinds(Buffer.from("ZAP zap")), [LIST_KINDS.caseSensitive]);
+const patternKind = (i) => `private pattern ${fixtureSource(i)}`;
+
+test("private patterns match in UTF-8 with byte offsets, (?-i:) ones with their case; the handle is not searched", () => {
+  assert.deepEqual(kinds(Buffer.from("made by jane roe")), [patternKind(0)]);
+  assert.deepEqual(kinds(Buffer.from("ZAP zap")), [patternKind(3)]);
   assert.deepEqual(kinds(Buffer.from("github.com/Octo99/x")), []);
+  const found = scanBuffer(Buffer.from("héé Quillfeather"), needles);
+  assert.deepEqual(found, [{ where: [], offset: 6, kind: patternKind(2), encoding: "utf-8" }]);
+});
+
+test("private patterns match in UTF-16LE at an even and an odd byte offset", () => {
+  for (const lead of [Buffer.from([0, 1]), Buffer.from([0, 1, 2])]) {
+    const buf = Buffer.concat([lead, Buffer.from("by Jane Roe.", "utf16le")]);
+    assert.deepEqual(scanBuffer(buf, needles), [{ where: [], offset: lead.length + 6, kind: patternKind(0), encoding: "utf-16le" }]);
+  }
+});
+
+test("a private pattern inside a zip is found; the report names the pattern's file and line, not the text", () => {
+  const archive = zip([{ name: "notes.txt", data: Buffer.from("thanks, Quillfeather") }]);
+  const found = scanBuffer(archive, needles);
+  assert.deepEqual(found, [{ where: ["notes.txt"], offset: 8, kind: patternKind(2), encoding: "utf-8" }]);
+  const line = formatFinding({ file: path.join(os.tmpdir(), "a.zip"), ...found[0] }, os.tmpdir());
+  assert.equal(line, `a.zip!notes.txt: offset 8 (utf-8): private pattern ${fixtureSource(2)}`);
+  assert.doesNotMatch(line, /quill/i);
 });
 
 test("cloud-sync folder names are found as path segments", () => {
@@ -175,7 +194,7 @@ test("the CLI finds this machine's home folder and does not print it", (t) => {
   try {
     fs.writeFileSync(path.join(dir, "a.bin"), Buffer.concat([Buffer.from("x "), Buffer.from(path.join(home, "src", "lib.rs"), "utf16le")]));
     fs.writeFileSync(path.join(dir, "b.txt"), "clean");
-    const env = { ...process.env, LS_PRIVATE_LIST: path.join(dir, "no-list.json") };
+    const env = { ...process.env, LS_PRIVATE_PATTERNS: path.join(dir, "no-patterns.txt"), LS_PUBLIC_IDENTITY: path.join(dir, "no-identity.json") };
     const r = spawnSync(process.execPath, [path.join(ROOT, "tools", "scan-release.mjs"), dir], { encoding: "utf8", env });
     const out = r.stdout + r.stderr;
     assert.equal(r.status, 1, out);

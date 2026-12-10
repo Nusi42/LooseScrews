@@ -9,12 +9,13 @@
 //     older history say `Merge <what it brought>`; git's `Revert "..."` and `fixup!` /
 //     `squash!` subjects are accepted. Trailers: the Claude co-author line and
 //     `Signed-off-by: <name> <email>` lines (`git commit -s`); their names and emails
-//     are checked against the private list like the rest of the message.
+//     are checked against the private patterns like the rest of the message.
 //   - Messages hold no internal logistics or process jargon, no URL except the public
-//     repository's, no session references, and nothing from the private list
-//     (tools/check-private.mjs, whose matcher this reuses).
-//   - Identities: with a private list that names a `publicIdentity`, author and
-//     committer must be exactly that; nothing may match the private list.
+//     repository's, no session references, and nothing a private pattern matches
+//     (tools/check-private.mjs, whose loader and matcher this reuses).
+//   - Identities: with a public identity (~/.config/loose-screws/public-identity.json),
+//     author and committer must be exactly that; nothing may match a private pattern.
+//   Findings name the pattern's file and line, never the matched value.
 //
 //   node tools/check-commit.mjs [--merge] <message file>   exit 1 on a problem
 //   node tools/check-commit.mjs --ident "<Name <email> <time> <tz>>"
@@ -23,7 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { BUILT_IN, findListValues, loadPrivateList } from "./check-private.mjs";
+import { BUILT_IN, HANDLE_KIND, findListValues, loadPrivateList } from "./check-private.mjs";
 
 /** Conventional Commit types. */
 export const TYPES = ["feat", "fix", "perf", "refactor", "test", "docs", "build", "ci", "chore", "style", "revert"];
@@ -41,7 +42,7 @@ export const MESSAGE_HINT =
 
 /** How to fix a refused identity. */
 export const IDENTITY_HINT =
-  "Commit identity: git config user.name / user.email (the public identity of the private list), " +
+  "Commit identity: git config user.name / user.email (the public identity, ~/.config/loose-screws/public-identity.json), " +
   'see docs/dev-guide.md, "Commit messages and identity".';
 
 const SUBJECT = new RegExp(`^(${TYPES.join("|")})(\\([a-z0-9-]+\\))?!?: (.*)$`);
@@ -144,7 +145,7 @@ function checkTerms(text, list) {
     if (!ALLOWED_URL.test(m[0])) out.push(`a URL other than ${PUBLIC_REPO} is not allowed (${m[0].replace(/^(\S{0,24}).*$/, "$1")}...)`);
   }
   for (const [re, reason] of BUILT_IN) if (re.test(text)) out.push(`contains ${reason}`);
-  for (const { kind, masked } of findListValues(text, list)) out.push(`contains ${kind} (${masked})`);
+  for (const { kind } of findListValues(text, list)) out.push(`${kind === HANDLE_KIND ? "contains" : "matches"} ${kind}`);
   return [...new Set(out)];
 }
 
@@ -173,9 +174,9 @@ export function checkIdentity(ident, list = null) {
   }
   const out = [];
   for (const [what, value] of [["name", name], ["email", email]]) {
-    for (const { kind, masked } of findListValues(value, list, { handle: false })) out.push(`${what} contains ${kind} (${masked})`);
+    for (const { kind } of findListValues(value, list, { handle: false })) out.push(`${what} matches ${kind}`);
   }
-  if (pub) out.push("is not the public identity (publicIdentity of the private list)");
+  if (pub) out.push("is not the public identity (publicIdentity in public-identity.json)");
   return out;
 }
 

@@ -22,6 +22,7 @@ metadata:
 - The pre-push fast subset was flaky under load (failed three times on doc-only commits, passed on retry); keep failed step logs to find the test.
 
 **Next steps, in order**
+0. Running: release path privacy package in win2 (remap build paths in every distributable build, release scanner `tools/scan-release.mjs` that fails builds on findings, tests, ADR). No GitHub releases exist yet, so nothing published needs scanning. If the agent is gone, restart it from win2's diff; then integrate into WIN1, full check.
 1. Run the 8 audit fix packages and package J as one wave (`docs/code-quality-audit.md` §4, integration order E, A, B, C, D, G, H, I, J, each rebased onto WIN1; J brings the Squeeze remesh benchmark's p99 under 3 ms so the full check is green again), integrate, full check, fast-forward `main`, then `node tools/work-folders.mjs clean` the package folders.
 2. Then milestone 5 wave A (`docs/milestone-5-plan.md` §5: A3, A2, A4, A9, A6, A8, A1).
 3. Maintainer: review comments, audio check (`?audio=demo`).

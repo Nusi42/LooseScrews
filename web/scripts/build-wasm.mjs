@@ -2,7 +2,9 @@
 // Builds crates/ls-wasm for the browser:
 //   cargo build -p ls-wasm --target wasm32-unknown-unknown --release
 //   wasm-bindgen --target web --out-dir web/src/wasm/pkg <ls_wasm.wasm>
-// The output directory is gitignored. Options:
+// The output directory is gitignored. The release build is a shipped build: cargo runs
+// with every local path remapped and the package goes through the release privacy scan
+// (tools/lib/release-flags.mjs, docs/adr/0006-release-privacy.md). Options:
 //   --if-missing   skip everything when the package already exists (typecheck/test)
 //   --debug        build the debug profile (faster compile, much slower game)
 // Honors CARGO_TARGET_DIR (relative paths resolve against the repo root, like cargo
@@ -14,6 +16,8 @@ import { existsSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { cargoRelease } from "../../tools/lib/release-flags.mjs";
+import { assertClean } from "../../tools/lib/release-scan.mjs";
 import { assertWorkFolder } from "../../tools/lib/work-folder.mjs";
 
 assertWorkFolder("npm run build:wasm / build / typecheck");
@@ -40,9 +44,9 @@ function run(cmd, cmdArgs) {
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
-const cargoArgs = ["build", "-p", "ls-wasm", "--target", "wasm32-unknown-unknown"];
-if (profile === "release") cargoArgs.push("--release");
-run("cargo", cargoArgs);
+const crateArgs = ["-p", "ls-wasm", "--target", "wasm32-unknown-unknown"];
+if (profile === "release") cargoRelease(crateArgs, { root: repoRoot, label: "build-wasm" });
+else run("cargo", ["build", ...crateArgs]);
 
 const targetEnv = process.env.CARGO_TARGET_DIR;
 const targetDir = targetEnv ? (isAbsolute(targetEnv) ? targetEnv : resolve(repoRoot, targetEnv)) : join(repoRoot, "target");
@@ -52,4 +56,5 @@ if (!existsSync(wasm)) {
   process.exit(1);
 }
 run("wasm-bindgen", ["--target", "web", "--out-dir", outDir, wasm]);
+if (profile === "release") assertClean([outDir], "build-wasm", { root: repoRoot });
 console.log(`build-wasm: wrote ${outDir}`);

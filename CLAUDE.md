@@ -35,6 +35,7 @@
 
 ## Gotchas
 - **No private information in git, ever** (names, e-mail addresses, the OS user name, user-home paths, names of other projects): write placeholders (`<master>`, `<work root>`, `<projects>`), `~` or use `os.homedir()`. `tools/check-private.mjs` reads the private list outside the repo (`~/.config/loose-screws/private-list.json`) and runs in pre-commit, commit-msg, pre-push and CI; never bypass it. Links to published claude.ai pages stay out of the repo ("a published page, not linked here")
+- **Shipped files reveal no build machine** (`docs/adr/0006-release-privacy.md`): build anything a user downloads only through `node tools/release-build.mjs`, `web/scripts/build-wasm.mjs` (release) or `npm run build` (remapped paths, then a scan that fails on findings); scan packages with `node tools/scan-release.mjs` (dev-guide "Release builds")
 - Professional voice in docs and notes: requirements, decisions, review findings; "the maintainer", never quoted casual remarks
 - Licensing (`docs/adr/0003-licensing.md`): code AGPL-3.0-or-later, content (`data/`, `docs/media/`, the design doc) CC BY-NC-SA 4.0, contributions under the CLA in `CONTRIBUTING.md`; no GPL/LGPL/AGPL dependencies (`cargo deny check licenses`, `node tools/check-licenses.mjs`)
 - Never kill processes you didn't start

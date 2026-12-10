@@ -59,8 +59,8 @@ else
   echo "skipped: wasm-bindgen-test-runner or node not found"
 fi
 
-step "cargo build -p ls-wasm (wasm32, release)"
-cargo build -p ls-wasm --target wasm32-unknown-unknown --release
+step "release build of ls-wasm (wasm32; paths remapped, privacy scan: docs/adr/0006-release-privacy.md)"
+node "$ROOT/tools/release-build.mjs" -p ls-wasm --target wasm32-unknown-unknown
 
 step "web: install, typecheck, test, build"
 cd "$ROOT/web"
@@ -79,7 +79,7 @@ elif ! node "$ROOT/tools/browser-smoke/smoke.mjs" --find-browser >/dev/null; the
   echo "skipped: no Chrome or Edge found (set LS_BROWSER to use another Chromium browser)"
 else
   cd "$ROOT"
-  cargo build --release -p ls-server -p ls-directory
+  node "$ROOT/tools/release-build.mjs" -p ls-server -p ls-directory
   # The web client was built above.
   "$ROOT/tools/browser-smoke.sh" --skip-build
 fi

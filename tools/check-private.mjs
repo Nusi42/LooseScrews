@@ -26,7 +26,7 @@ export const SCANNED =
   /\.(rs|toml|ts|mjs|js|json|md|ron|txt|yml|yaml|html|css|ps1|sh|cmd|wgsl)$|(^|\/)(\.gitignore|\.gitattributes|CLAUDE\.md)$|(^|\/)\.githooks\//;
 
 /** Placeholder user names allowed in example paths (tests, docs). */
-const PLACEHOLDER_USERS = new Set(["dev", "x", "user", "username", "you", "name", "public", "default"]);
+export const PLACEHOLDER_USERS = new Set(["dev", "x", "user", "username", "you", "name", "public", "default"]);
 
 /** Where the private list lives when $LS_PRIVATE_LIST is not set (relative to the home folder). */
 export const DEFAULT_LIST_PATH = [".config", "loose-screws", "private-list.json"];

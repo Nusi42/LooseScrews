@@ -215,7 +215,7 @@ cmake or NASM step.
 
 ```sh
 cargo build --workspace                        # native crates (debug)
-cargo build --release -p ls-server -p ls-bots  # the binaries you will run
+cargo build --release -p ls-server -p ls-bots  # the binaries you will run (shipped ones: see "Release builds")
 cd web && npm install && npm run build         # WASM package + typecheck + Vite bundle into web/dist
 ```
 
@@ -236,6 +236,50 @@ export CARGO_TARGET_DIR=target/<your-area>       # PowerShell: $env:CARGO_TARGET
 Everything honours it: `build-wasm.mjs` resolves a relative path against the repo root (use
 `target/<area>`, not `../target/...`), and the CI and e2e scripts take binaries from
 `$CARGO_TARGET_DIR/release`.
+
+### Release builds
+
+Shipped files (binaries, WASM, the web bundle, archives, installers, deployment artifacts, release
+notes) must not reveal the machine they were built on: no home folder or user name, checkout,
+Cargo or rustup home, sysroot, target or temp folder, cloud-sync folder or private-list value
+([adr/0006-release-privacy.md](adr/0006-release-privacy.md)). The build enforces it: shipped
+output is built only through these commands, which remap every local path to a neutral one and
+then scan what they produced, failing on any finding.
+
+```sh
+node tools/release-build.mjs -p ls-server -p ls-directory     # release binaries, remapped and scanned
+cd web && npm run build                                        # release WASM (build-wasm.mjs), bundle, scan of dist/
+node tools/scan-release.mjs <file-or-folder>...                # scan anything else: an archive, an installer, a folder
+```
+
+- `tools/release-build.mjs <cargo args>` runs `cargo build --release <args>` with the flags of
+  `tools/lib/release-flags.mjs` in `CARGO_ENCODED_RUSTFLAGS`: `--remap-path-prefix` for the
+  checkout, the target folder, `CARGO_HOME`, `RUSTUP_HOME` and `rustc --print sysroot`, plus
+  `/PDBALTPATH` on MSVC. Flags already in effect (`CARGO_ENCODED_RUSTFLAGS`, `RUSTFLAGS`, the
+  `rustflags` of the Cargo config files and their `CARGO_*` environment twins) come first and
+  stay; `target.'cfg(...)'.rustflags` in a config file are refused (put them in `RUSTFLAGS`).
+  Then it scans the executables and cdylibs of the workspace crates that Cargo reported.
+- `web/scripts/build-wasm.mjs` builds the release WASM the same way and scans the wasm-bindgen
+  package; `--debug` builds are not shipped and neither remapped nor scanned. `npm run build`
+  ends with the scan of `web/dist`; `vite.config.ts` turns source maps off.
+- **The scanner** (`tools/lib/release-scan.mjs`) reads every file byte for byte and searches
+  UTF-8 and UTF-16LE, paths case-insensitively with `\`, `/` or `\\` and without the drive
+  letter; it unpacks zip archives (nested too) and gzip streams. It reports file, offset,
+  encoding and kind, never the value. A user name of 4 or more characters matches as a whole
+  word; shorter and generic names (`dev`, `user`, `admin`, `root`, `runner`, ...) only as a path
+  segment; paths with fewer than two segments (`/tmp`) are not searched. The private list
+  ([above](#private-information)) adds its values.
+- **Release checklist.** Build the binaries and the web client with the commands above (the
+  full check runs both), package them, then run `node tools/scan-release.mjs` on every finished
+  package (archive, installer, deployment folder) and on the release notes before anything is
+  uploaded. A new kind of shipped output (milestone 5's desktop app and deployment artifacts)
+  gets its build through `cargoRelease` in `tools/lib/release-flags.mjs` and ends with
+  `assertClean` from `tools/lib/release-scan.mjs`. C and C++ code (`ring` via `cc`) is built
+  without debug info in release, so it adds no paths; a dependency that does is found by the
+  scan.
+- Release builds use other rustflags than `cargo test --release` and `cargo build --release`,
+  so sharing a target folder with them costs rebuilds; `CARGO_TARGET_DIR=target/<area>` keeps
+  them apart.
 
 ## 3. Running locally
 
@@ -382,7 +426,8 @@ tools/ci.sh              # bash
 
 It is the gate for `main` (win1 runs it before every fast-forward), and the pre-push hook runs
 it on every push to the public remote ([hooks](#work-folders)). A release is built, signed and
-published locally; the GitHub release is created by hand.
+published locally through the [release builds](#release-builds); the GitHub release is created by
+hand.
 
 Steps, in order: `cargo fmt --check`; `node tools/gen-weapon-docs.mjs --check` (the generated
 player reference pages, [below](#generated-player-reference)); `node tools/check-binds.mjs`
@@ -392,9 +437,11 @@ and `node tools/check-private.mjs`; the dependency licenses
 the strict `ls-server` timing test alone (`--ignored --test-threads=1`; the parallel run only
 checks a loose bound); `cargo test -p ls-bots --release`; `cargo test -p ls-game --release`
 (the match-setup sweep, the Hot Reactor match, The Squeeze's remesh benchmark); the wasm32 unit tests (skipped with a message if
-`wasm-bindgen-test-runner` or `node` is missing); `cargo build -p ls-wasm` for wasm32; in
-`web/`: `npm ci`, `typecheck`, `test`, `build`; `tools/determinism-check.mjs` (worldgen and
-per-mode replay hashes); finally the browser smoke test (it also builds `ls-directory`) (skipped without Chrome or Edge, or with `LS_SKIP_BROWSER_SMOKE=1`; a
+`wasm-bindgen-test-runner` or `node` is missing); the release build of `ls-wasm` for wasm32
+(`node tools/release-build.mjs`, remapped and scanned, [release builds](#release-builds)); in
+`web/`: `npm ci`, `typecheck`, `test`, `build` (ends with the scan of `web/dist`); `tools/determinism-check.mjs` (worldgen and
+per-mode replay hashes); finally the browser smoke test (its `ls-server` and `ls-directory` are release builds through
+`tools/release-build.mjs`) (skipped without Chrome or Edge, or with `LS_SKIP_BROWSER_SMOKE=1`; a
 browser without a WebGPU adapter fails it, so set the variable on such machines). Stop any
 `npm run dev` (Vite) first: on Windows it locks `web/node_modules` and `npm ci` fails. Run it
 before handing in a change. It honours `CARGO_TARGET_DIR`. Note that it rebuilds

@@ -70,8 +70,8 @@ try {
         Write-Host 'skipped: wasm-bindgen-test-runner or node not found'
     }
 
-    Step 'cargo build -p ls-wasm (wasm32, release)'
-    Invoke-Checked cargo @('build', '-p', 'ls-wasm', '--target', 'wasm32-unknown-unknown', '--release')
+    Step 'release build of ls-wasm (wasm32; paths remapped, privacy scan: docs/adr/0006-release-privacy.md)'
+    Invoke-Checked node @((Join-Path $Root 'tools/release-build.mjs'), '-p', 'ls-wasm', '--target', 'wasm32-unknown-unknown')
 
     Step 'web: install, typecheck, test, build'
     Push-Location (Join-Path $Root 'web')
@@ -93,7 +93,7 @@ try {
         if ($LASTEXITCODE -ne 0) {
             Write-Host 'skipped: no Chrome or Edge found (set LS_BROWSER to use another Chromium browser)'
         } else {
-            Invoke-Checked cargo @('build', '--release', '-p', 'ls-server', '-p', 'ls-directory')
+            Invoke-Checked node @((Join-Path $Root 'tools/release-build.mjs'), '-p', 'ls-server', '-p', 'ls-directory')
             # The web client was built above.
             & (Join-Path $Root 'tools/browser-smoke.ps1') -SkipBuild
         }

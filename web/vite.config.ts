@@ -42,5 +42,7 @@ export default defineConfig(async ({ command }) => ({
       "/cert-hash": "http://127.0.0.1:7777",
     },
   },
-  build: { target: "es2022", outDir: "dist" },
+  // No source maps in the shipped bundle: they would carry the builder's file paths
+  // (docs/adr/0006-release-privacy.md); `npm run build` scans dist/ afterwards.
+  build: { target: "es2022", outDir: "dist", sourcemap: false },
 }));

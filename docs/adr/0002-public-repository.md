@@ -55,7 +55,9 @@ must be enforced by the tooling, without the tooling itself containing the priva
   (since ADR 0005 branches are rebased, and pre-push refuses new merge commits);
   git's `Revert "..."` and `fixup!` / `squash!` subjects pass. Trailers: only
   `Co-Authored-By: Claude <model> <noreply@anthropic.com>` and `Signed-off-by` lines
-  (`git commit -s`; contributions come under the CLA in CONTRIBUTING.md, ADR 0003). Messages contain no internal logistics (work folders, branch numbers,
+  (`git commit -s`; contributions come under the CLA in CONTRIBUTING.md, ADR 0003); a sign-off
+  that is exactly the public identity is exempt from the private-pattern scan, any other is
+  scanned. Messages contain no internal logistics (work folders, branch numbers,
   remote-tracking refs), no process jargon (package and milestone codes, agent and session
   vocabulary), no URL except the repository's own, and nothing a private pattern matches.
   `tools/check-commit.mjs` implements the rules (commit-msg, pre-push) and reuses the

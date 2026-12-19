@@ -54,6 +54,26 @@ test("only the Claude co-author and sign-off trailers are allowed", () => {
   bad("fix: x\n\nCo-Authored-By: Claude <noreply@anthropic.com>", /trailer/);
 });
 
+test("a sign-off with exactly the public identity passes; any other is scanned", () => {
+  const { name, email } = FIXTURE_LIST.publicIdentity;
+  const signOff = (n, e) => `fix: x\n\nbody\n\n${CO_AUTHOR}\nSigned-off-by: ${n} <${e}>`;
+  ok(signOff(name, email), { list: FIXTURE_LIST });
+  ok(signOff(name, email.toUpperCase()), { list: FIXTURE_LIST });
+  bad(signOff(`${name} Jr`, email), /GitHub handle/, { list: FIXTURE_LIST });
+  bad(signOff(name, `${name}@example.org`), /GitHub handle/, { list: FIXTURE_LIST });
+  bad(signOff(name.toLowerCase(), email), /GitHub handle/, { list: FIXTURE_LIST });
+  const { publicIdentity, ...withoutPublic } = FIXTURE_LIST;
+  assert.ok(publicIdentity);
+  bad(signOff(name, email), /GitHub handle/, { list: withoutPublic });
+  // Only the trailer block is exempt; the same text in the body is scanned.
+  bad(`fix: x\n\nSigned-off-by: ${name} <${email}>\nmore body\n\n${CO_AUTHOR}`, /GitHub handle/, { list: FIXTURE_LIST });
+  // Other trailers keep their checks next to the public sign-off.
+  bad(`fix: x\n\nSigned-off-by: ${name} <${email}>\nReviewed-by: A B <a@b.c>`, /trailer "Reviewed-by:"/, { list: FIXTURE_LIST });
+  bad(`fix: x\n\nSigned-off-by: ${name} <${email}>\nSigned-off-by: Jane Roe <x@example.org>`, /^matches private pattern fixture:1$/, {
+    list: FIXTURE_LIST,
+  });
+});
+
 test("logistics and process jargon are refused", () => {
   const terms = [
     "win2", "WIN11", "winN", "WINn", "work folder", "master", "lead", "fast-forward", "origin/main", "WIP",

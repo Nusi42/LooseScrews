@@ -193,7 +193,10 @@ are `tools/check-commit.mjs` (commit-msg and pre-push).
   brought>` (git's default "Merge branch ..." is refused). git's `Revert "..."` and `fixup!` /
   `squash!` subjects are accepted.
 - **Trailers:** only `Co-Authored-By: Claude <model> <noreply@anthropic.com>` and
-  `Signed-off-by: <name> <email>` lines (`git commit -s`).
+  `Signed-off-by: <name> <email>` lines (`git commit -s`). A sign-off that is exactly the public
+  identity (the name and email author and committer must have) is left out of the private-pattern
+  scan, so `git commit -s` works with it; every other sign-off is scanned like the rest of the
+  message. Without a public identity file no sign-off is exempt.
 - **Not in a message:** internal logistics (work-folder names and branches, remote-tracking
   refs, "work in progress"), process jargon (internal package and milestone codes, agent and
   session vocabulary), URLs other than `github.com/Nusi42/LooseScrews`, and anything a private

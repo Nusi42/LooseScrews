@@ -8,8 +8,10 @@
 //     are combined by rebasing (docs/adr/0005-linear-history.md); the merge commits of the
 //     older history say `Merge <what it brought>`; git's `Revert "..."` and `fixup!` /
 //     `squash!` subjects are accepted. Trailers: the Claude co-author line and
-//     `Signed-off-by: <name> <email>` lines (`git commit -s`); their names and emails
-//     are checked against the private patterns like the rest of the message.
+//     `Signed-off-by: <name> <email>` lines (`git commit -s`). A sign-off that is exactly
+//     the public identity (the one author and committer must be) is left out of the
+//     term and private-pattern scan; any other sign-off is scanned like the rest of the
+//     message.
 //   - Messages hold no internal logistics or process jargon, no URL except the public
 //     repository's, no session references, and nothing a private pattern matches
 //     (tools/check-private.mjs, whose loader and matcher this reuses).
@@ -49,6 +51,13 @@ const SUBJECT = new RegExp(`^(${TYPES.join("|")})(\\([a-z0-9-]+\\))?!?: (.*)$`);
 const TRAILER = /^([A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*):\s/;
 const CO_AUTHOR = /^Claude [A-Za-z0-9][A-Za-z0-9 .-]* <noreply@anthropic\.com>$/;
 const SIGN_OFF = /^\S.* <[^<>\s@]+@[^<>\s]+>$/;
+const SIGN_OFF_LINE = /^signed-off-by:\s*(.*?) <([^<>]*)>$/i;
+
+/** Whether `name` / `email` are the public identity of `list` (publicIdentity in public-identity.json). */
+export function isPublicIdentity(name, email, list) {
+  const pub = list?.publicIdentity;
+  return Boolean(pub && typeof pub.name === "string" && typeof pub.email === "string" && name === pub.name && email.toLowerCase() === pub.email.toLowerCase());
+}
 
 /**
  * Terms no message may contain: [pattern, label]. Whole words, case-insensitive;
@@ -136,6 +145,12 @@ function checkTrailers(paragraphs) {
   return out;
 }
 
+/** Whether trailer `line` signs off with exactly the public identity of `list`. */
+function isPublicSignOff(line, list) {
+  const m = SIGN_OFF_LINE.exec(line);
+  return Boolean(m) && isPublicIdentity(m[1], m[2], list);
+}
+
 function checkTerms(text, list) {
   const out = [];
   for (const [re, label] of FORBIDDEN) {
@@ -157,7 +172,10 @@ export function checkMessage(text, { merge = false, list = null } = {}) {
   const out = checkSubject(lines[0], merge);
   if (lines.length > 1 && lines[1] !== "") out.push("the second line is blank (subject, blank line, body)");
   const paragraphs = msg.split(/\n{2,}/).map((p) => p.split("\n"));
-  out.push(...checkTrailers(paragraphs), ...checkTerms(msg, list));
+  // The public sign-off names the public identity, which the private patterns may match.
+  const trailers = paragraphs.length > 1 ? new Set(paragraphs[paragraphs.length - 1]) : new Set();
+  const scanned = lines.filter((l) => !(trailers.has(l) && isPublicSignOff(l, list))).join("\n");
+  out.push(...checkTrailers(paragraphs), ...checkTerms(scanned, list));
   return out;
 }
 
@@ -169,9 +187,7 @@ export function checkIdentity(ident, list = null) {
   if (email.trim() === "") return ["has an empty email"];
   if (!list) return [];
   const pub = list.publicIdentity;
-  if (pub && typeof pub.name === "string" && typeof pub.email === "string") {
-    if (name === pub.name && email.toLowerCase() === pub.email.toLowerCase()) return [];
-  }
+  if (isPublicIdentity(name, email, list)) return [];
   const out = [];
   for (const [what, value] of [["name", name], ["email", email]]) {
     for (const { kind } of findListValues(value, list, { handle: false })) out.push(`${what} matches ${kind}`);

@@ -584,6 +584,25 @@ Bots log `slow bot step` (one packet or loop turn of 50 ms or more, with the bot
 tell a stalled bot from a slow server when the server reports input starvation; the server's
 `tick stats` line counts `full_snapshots` per window.
 
+**Soak runs and machine load.** The hour-long soak checks tick p99 in every window of every
+room, so outside load fails it. Sample the machine's load alongside (CPU per process every
+15 s, and total CPU with the number of saturated logical CPUs once a second; a non-elevated
+per-process sampler cannot see system services, so it underestimates bursts) and attribute every
+over-budget window: a window where `recv_max_us` (decoding a few inputs) is as large as
+`step_max_us`, in a room whose median step is tiny, and whose step time does not follow the
+terrain edits, is a sim thread that was not running, not one that was working. Over-budget
+windows during saturated bursts count as load; any on a quiet stretch are findings. The
+server's window counters restart with each room, so a window that ends just after a swap counts
+only the new room (the e2e skips its zero-traffic check there).
+
+The milestone soak since M4 plays a playlist file (`--playlist <file>`) of the default rotation
+plus Belt Up, every entry at full length on random worlds at Absurdity 100 (classic entries:
+`RandomSliders(absurdity: (100, 100), ...)` with the other sliders over 0-100; Belt Up:
+`RandomSliders(archetype: Belt, absurdity: (100, 100))`), without `--event-schedule` (every
+event comes from the director or the Architect's strokes), with `--count 8 --duration 3600
+--private-rooms duel:2,the_architect:4`. Besides the e2e checks, its report counts the events
+announced per match (the server's `comedy event` log lines).
+
 ## 7. Profiling tips
 
 - **Server tick time:** the `tick stats` log line (every `--stats-interval` s) has p50/p99/max
@@ -1138,6 +1157,11 @@ Rule sets ban events by id (`events: { "duck_parade": Banned }`, rule set code f
 cap the Absurdity; modes and mutators veto with `allows_event`, and `ModeModule::leader` picks
 the target of leader events. Warm-up rooms run at Absurdity 0.
 
+To see an event in the client: `?event=<id>[@secs]` or `?event=all` in practice
+([renderer.md](architecture/renderer.md#forcing-comedy-events-and-script-hooks-m4-c6)), and on a
+server the testing flag `--event-schedule` (section 6, "Comedy events"). Its sounds play on
+`?audio=demo`.
+
 ## 12. Browser smoke test
 
 `tools/browser-smoke` drives a locally installed Chrome or Edge (puppeteer-core, headless, real
@@ -1234,7 +1258,7 @@ All servers it starts are stopped at the end; it never uses port 7777.
 
 ### Visual gallery and GPU budget
 
-`tools/browser-smoke/gallery.mjs` (visual-quality-plan.md VQ8) renders the fixed scenes of
+`tools/browser-smoke/gallery.mjs` renders the fixed scenes of
 `web/src/gallery/scenes.ts` (cave close-up, cave tunnel, open sky, open sky toward the sun with
 light shafts, open space with the planet, caverns opening to the sky, mine shaft, a rock
 material border, paint edges, surface states, the four hulls, a fight frame with an explosion,
@@ -1271,6 +1295,13 @@ replay a short synthetic history through the normal effect code with a seeded RN
 (`web/src/gallery/vfxScenes.ts`, `simulateVfx`); the PASS line reports the live particle count.
 It needs no game server (a static file server on 127.0.0.1 serves `web/dist`).
 
+Every visual change goes through the gallery (renderer.md "Quality bar, budgets and rules"):
+add fixed-pose scenes for what it changes to `SCENES` in `web/src/gallery/scenes.ts` (and, if
+the scene needs content, to `sceneContent` in `web/src/gallery/gallery.ts`), render a label on
+the base commit (with the page flag that restores the old look for scenes that are new) and one
+on the branch, and hand the before/after pairs from `index.html` to the visual review. The PASS
+lines and `manifest.json` are the change's measured GPU cost.
+
 GPU timing: with the optional `timestamp-query` feature every render pass writes timestamps
 (`web/src/renderer/gpuTimer.ts`; labels `terrain`, `objects`, `post`, later `particles`,
 `lights`, `sky`, `ink`), averaged over 60 frames. `Renderer.detailedTiming` (on in the gallery and while
@@ -1300,7 +1331,31 @@ one crater's two chunks every frame, so the `shadow` pass shows the update cost)
 Without
 `timestamp-query` or on a software adapter the budget is not checked. Measured on a much faster
 GPU than the reference, the check only catches gross regressions; read the absolute numbers on
-the reference class.
+the reference class (renderer.md "Quality bar, budgets and rules" names it). A run on
+reference-class hardware takes the label `refgpu-<name>` and replaces the estimates in
+renderer.md; an integrated-GPU run uses `--power low --quality medium --budget-scale 1.75`.
+
+**Packages that draw or play sound.** Every look a package adds gets fixed-pose gallery scenes;
+a comedy event gets a strip of three, `event-<id>-{a,b,c}` (the tell during the announcement,
+the peak, the aftermath). The package takes `<package>-before` on its base and
+`<package>-after` on its branch; a new scene's before shot uses the page flag that turns the new
+look off (`?worldfx=off`, `?eventfx=off`, `?visitors=off`, `?racefx=off`, ...). Every scene stays
+within budget with zero WebGPU errors. Looks that draw through shared passes keep a share of
+their own on the reference mid GPU, read from the pass times: comedy event visuals 1.0 ms at
+their peak frame, the mood presentation 0.2 ms. Costs measured on the high-end desktop GPU are
+reported with their estimate for the reference mid GPU, marked "estimated". Every new sound
+plays on `?audio=demo` (the smoke fails when one is missing) for the listening review. After
+each integrated wave the lead runs the whole gallery under one label and sends the shots for the
+visual review. Scratch scripts that drive a browser follow the smoke's rules: headless, with
+`fake-pointer-lock.mjs` injected.
+
+**Integrated-GPU floor (measured in M4).** The development machine's integrated GPU (2 RDNA 2
+compute units, far below the Iris Xe class) rendered all 173 scenes of the M4 gallery (`--power
+low --no-budget --frames 60`, 1080p "high"): median 24.7 ms, p90 60 ms, about 69x the high-end
+desktop GPU's time (9-116x per scene), terrain 77 % of the frame (median). The heaviest frames
+(about 60 ms) show the sunlit cave world at `cave-sunbeam`'s pose (1.26 M triangles); the lever
+there is a terrain LOD or cheaper far shading, not the effects. No reference mid GPU has been
+measured yet, so mid-GPU numbers remain estimates.
 
 First-impression pages (FI): the scenes `start-screen`, `start-flythrough`, `lobby-flythrough`
 and `ship-bay` (`page` in `scenes.ts`) render the real start screen, the lobby card and the
@@ -1372,8 +1427,10 @@ fight frame.
 - Rules for agents: [`CLAUDE.md`](../CLAUDE.md) (rules and pointers only; commands and their
   options live in this guide).
 - Game rules: [design/game-design-doc.md](design/game-design-doc.md).
-- Scope, module specs and status: [implementation-plan.md](implementation-plan.md) (M1) and
-  [milestone-2-plan.md](milestone-2-plan.md) (M2: design decisions, waves, acceptance status).
+- Scope, module specs, milestone status and open items:
+  [implementation-plan.md](implementation-plan.md); the current milestone's plan:
+  [milestone-5-plan.md](milestone-5-plan.md). Decisions of finished milestones live in the
+  architecture docs and the design doc.
 - Architecture: [architecture/](architecture/) (see the [index](README.md)); the arsenal
   (weapons, gadgets, ship types, rule sets) in
   [architecture/arsenal-framework.md](architecture/arsenal-framework.md).

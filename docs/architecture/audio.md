@@ -2,9 +2,10 @@
 
 The browser client's sound: a WebAudio engine with procedurally synthesized sounds (no
 recorded assets), positional mixing, volume settings, and the announcer, a caption character
-with a synthesized gibberish voice in three voice packs. Plan: [milestone-4-plan.md
-§3.7](../milestone-4-plan.md#37-client-workshop-audio-announcer). Everything is client-side and
-cosmetic: nothing here is hashed or replicated.
+with a synthesized gibberish voice in three voice packs. Everything is client-side and
+cosmetic: nothing here is hashed or replicated, so the announcer's lines live in
+`web/src/audio/announcer/*.ts`, not in `data/`. Recorded sounds and voice packs are a later
+option (cosmetics); the synthesized set is checked in a listening review on `?audio=demo`.
 
 | File (`web/src/`) | Contents |
 | --- | --- |

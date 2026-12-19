@@ -272,7 +272,7 @@ when set).
 
 ### Milestone 3 record
 
-What M3 changed deliberately (plan [§4](../milestone-3-plan.md#4-determinism-and-handshake-impacts)):
+What M3 changed deliberately:
 
 | Item | Change | Why |
 | --- | --- | --- |
@@ -285,8 +285,7 @@ What M3 changed deliberately (plan [§4](../milestone-3-plan.md#4-determinism-an
 
 ### Milestone 4 record
 
-What M4 changed deliberately (plan [§4](../milestone-4-plan.md#4-determinism-and-handshake-impacts)),
-as integrated through wave C (wave D packages that re-bless anything add their row here).
+What M4 changed deliberately:
 
 | Item | Change | Why |
 | --- | --- | --- |

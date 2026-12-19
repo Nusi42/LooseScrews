@@ -2,8 +2,8 @@
 
 How a server plays more than one mode: the mode framework in `ls-sim`, the lobby and match
 rotation in `ls-server`, rooms, the optional directory, parties, invite links and duels, and
-what the browser and the bots do with them. Plan and decisions:
-[milestone-3-plan.md](../milestone-3-plan.md); the numbers of every built-in rule set:
+what the browser and the bots do with them. Game rules of the modes:
+[design doc](../design/game-design-doc.md); the numbers of every built-in rule set:
 [userDocs/reference/modes.md](../../userDocs/reference/modes.md) (generated).
 
 | Piece | Where | Details |
@@ -69,11 +69,11 @@ index) or 0 = free-for-all, where every ship is its own side with its own side i
 `ShipState::team` (lowest free id, 0-253; an id stays taken while a departed owner's
 projectiles, mines or decoys are still in play, so a newcomer is never immune to them, test
 `free_for_all_keeps_a_departed_players_side_while_its_shots_live`), so friendly fire, kill credit and every weapon's
-"enemy" test work unchanged. The match setup (`ls_game::setup`) places spawn points for at
-most two sides: team 0 at the low-x end, team 1 at the high-x end, or one set over the whole
-level in free-for-all. Teams 2 and 3 of a 3- or 4-team match have no spawn points of their
-own and cycle through all of them; free-for-all spawns take the spawn point farthest from the
-other living ships. The client draws four team colours (Orange, Blue, Lime, Magenta) and a
+"enemy" test work unchanged. The match setup (`ls_game::setup::spawn_zone`) places each team's
+spawn points in its own zone: team 0 at the low-x end, team 1 at the high-x end, and in 3- and
+4-team matches team 2 at the low-z end and team 3 at the high-z end (slabs between the x zones,
+by the caverns generator version 4 adds at the z ends); free-for-all uses one set over the whole
+level, and its spawns take the spawn point farthest from the other living ships. The client draws four team colours (Orange, Blue, Lime, Magenta) and a
 12-hue free-for-all palette (`web/src/game/sides.ts`).
 
 **Lives, elimination, spectators.** A player whose `PlayerMode` is eliminated or spectating
@@ -94,11 +94,11 @@ camera.
 | Heist (`heist.rs`) | 0, 2 | Core in a hard-rock knot in a vein chamber (generator version 3 Heist site, `MatchSetup::heist`); freed by craters, taken by touch; carrier at 75 % speed without boost; drop returns after 20 s; the chamber collapses for 30 s once the core is free; delivery to the own extraction zone (any zone in free-for-all) scores; first to 3 | objective 0 = core (`state` embedded/free/carried/dropped/respawning), 1-2 = extraction zones; carrier flag |
 | Hot Reactor (`hot_reactor.rs`) | 0 | 3 lives, lost only to a detonation in your hands; any hit by another ship or a ram passes the reactor (1 s immunity); 20 s fuse, +0.5x per other ship within 15 u; blast 60 damage over 10 u; last pilot with lives | objective `REACTOR` (holder, detonation tick in `timer_end`, fuse radius), `CARRIER` flag, lives |
 | Last Color Standing (`last_color_standing.rs`) | 0 | 100 colour, every death drains 34, out at 0; from 8 min every player loses 1 colour per 2 s; last pilot with colour | `meter` per player, `MONOCHROME | METER` view flags |
-| The Architect (`the_architect.rs`, M4) | 0 | `min(players, 3)` rounds of 4 min; the architect role rotates by join order (no ship, `ARCHITECT` flag); runners start at the team 0 end (`ls_game::setup` keeps team 0's spawns only), 2 lives per round, never hurt each other, score 1 through the exit at the team 1 end (the Heist site's extraction zone; `FINISHED` flag, out of play until the next round); every runner who misses scores 1 for the architect; the round ends when no runner is in play or on time, 6 s results, then the next round (everyone respawned). Strokes: `World::architect_action` validates role, round, kind, radius 12-24, range (in the level; rock strokes 6 u clear of exit and spawns), 2 s cooldown (a stroke refused after planning because it would change nothing holds the next one back 6 ticks, `STROKE_DUD_TICKS`), 4 in flight, budget (100 + 4/s, max 250), Verticality once per round; a stroke is telegraphed 2 s, then acts in `World::step_architect` (stage 7): reshape strokes (at most 32 edits over 8 ticks, sampled from the generator with the slider moved, `SimTerrain::reshape_sample`; never over or sealing in a ship), a 30 s dynamic well, a cave-in of weak rubble, a forced random event or Bored level, a 20 s ink blackout. The director rolls nothing (`allows_event` vetoes); most points over the rounds wins | objective `EXIT` (holder = architect, rounds and round phase in `state`), `STROKE` per stroke (kind and phase), `ARCHITECT` / `FINISHED` flags, `meter` = budget (architect) or architect points (others), lives, `stage` = round |
-| Belt Up (`belt_up.rs`, M4 B6) | 0 | 2-8 racers, 3 heats on a belt level: 3 s start lights (held in slots), one lap through the 8 gates in order and the dive to the EXIT; heat ends when all finished, 30 s after the first finisher or after 180 s; 8 s results; slots shift one wedge per heat; points 10-8-6-5-4-3-2-1; death: back at the last gate after a 4 s hold with that gate's hull (at least 30 %); bumps by ship mass; radiation scaled while racing; late joiners race from the next heat; a racer who spectates by choice mid-heat leaves it (no place, no points) and stays out until playing again, which is possible only during start lights with a free seat (`may_stop_spectating`); when every racer of a running heat left and others wait, the heat starts over with them; a heat's `ResetRound` also ends the running comedy event; at most 8 racers | race section (`RaceView`: heat, phase, per racer gates, finish, place, hold, slot), `HELD` player flag, points as score |
+| The Architect (`the_architect.rs`, M4) | 0 | `min(players, 3)` rounds of 4 min; the architect role rotates by join order (no ship, `ARCHITECT` flag); runners start at the team 0 end (`ls_game::setup` keeps team 0's spawns only), 2 lives per round, never hurt each other, score 1 through the exit at the team 1 end (the Heist site's extraction zone; `FINISHED` flag, out of play until the next round); every runner who misses scores 1 for the architect; the runners win a round when at least half of them got out; the round ends when no runner is in play or on time, 6 s results, then the next round (everyone respawned). Strokes: `World::architect_action` validates role, round, kind, radius 12-24, range (in the level; rock strokes 6 u clear of exit and spawns), 2 s cooldown (a stroke refused after planning because it would change nothing holds the next one back 6 ticks, `STROKE_DUD_TICKS`), 4 in flight, budget (100 + 4/s, max 250), Verticality once per round; a stroke is telegraphed 2 s, then acts in `World::step_architect` (stage 7): reshape strokes (at most 32 edits over 8 ticks, sampled from the generator with the slider moved, `SimTerrain::reshape_sample`; never over or sealing in a ship), a 30 s dynamic well, a cave-in of weak rubble, a forced random event or Bored level, a 20 s ink blackout. The director rolls nothing (`allows_event` vetoes); most points over the rounds wins | objective `EXIT` (holder = architect, rounds and round phase in `state`), `STROKE` per stroke (kind and phase), `ARCHITECT` / `FINISHED` flags, `meter` = budget (architect) or architect points (others), lives, `stage` = round |
+| Belt Up (`belt_up.rs`, M4 B6) | 0 | 2-8 racers, 3 heats on a belt level: 3 s start lights (held in slots), one lap through the 8 gates in order and the dive to the EXIT; heat ends when all finished, 30 s after the first finisher or after 180 s; 8 s results; slots shift one wedge per heat; points 10-8-6-5-4-3-2-1; death: back at the last gate after a 4 s hold with that gate's hull (at least 30 %); bumps by ship mass; radiation scaled while racing; match ties go to more heat wins, then the better place in the last heat, then the lower total time; kills score nothing; late joiners race from the next heat; a racer who spectates by choice mid-heat leaves it (no place, no points) and stays out until playing again, which is possible only during start lights with a free seat (`may_stop_spectating`); when every racer of a running heat left and others wait, the heat starts over with them; a heat's `ResetRound` also ends the running comedy event; at most 8 racers | race section (`RaceView`: heat, phase, per racer gates, finish, place, hold, slot), `HELD` player flag, points as score |
 | Instagib (mutator, `mutators/instagib.rs`) | any | Railspike only, loadout-only and free to fire; an enemy's direct hit takes the whole hull through shields; no secondaries, gadgets or pickups (Paint the Void keeps its Paint Thrower); instant respawn | `INSTAGIB` view flag (HUD hides hull and energy) |
 
-Each module's docs list the decisions the plan left open (for example: a Hot Reactor holder
+Each module's docs list the decisions the design doc leaves open (for example: a Hot Reactor holder
 killed by another ship hands the reactor to the killer; The Squeeze's level radius is half
 the bounds diagonal). Replay goldens per mode live next to the modules and in the per-mode
 replay fixture ([determinism.md](determinism.md#per-mode-replay-hashes)).
@@ -158,8 +158,11 @@ the first `team_brawl` entry (2 teams from 4 players, free-for-all below), else 
 entry. Without `--playlist`: `--ruleset` is a one-entry playlist on one world; neither plays
 `DEFAULT_ROTATION` (Team Brawl from 4 players, then The Squeeze, Paint the Void, Hot Reactor,
 Heist, Last Color Standing, The Architect (2-8 players, `default_max_players`) on random worlds,
-or on `--code`'s world). A team Heist planned for
-1-3 players plays free-for-all (`sim::heist_variant`). Hosting view of all this:
+or on `--code`'s world; Belt Up joins it once its looks pass the visual review, see
+[moods-and-world.md](moods-and-world.md#belt-up)). A team Heist planned for
+1-3 players plays free-for-all (`sim::heist_variant`). There is no next-match vote: the
+rotation order decides (a vote between three options is an open idea, see the
+[open items](../implementation-plan.md#open-items)). Hosting view of all this:
 [hosting-guide.md](../../userDocs/hosting-guide.md#lobby-match-end-and-rotation).
 
 ## Rooms
@@ -264,7 +267,6 @@ not to protocol messages.
   without the server's `--ban` and `--balance-list` (`api::custom_rules`, `duel::duel_rules`
   build `ServerRules` with no bans), so an invite's code can bring back a weapon the host
   banned. The public rotation applies them to every entry.
-- **Third and fourth teams** have no spawn zone of their own (see Teams and sides).
 - **Directory over plain HTTP** only, no forwarded-for handling behind a proxy (rate limits
   apply to the proxy's address); no authentication beyond the per-server secret (M5 hardening).
 - **Parties and identity** live on one server; there are no accounts or friends lists (M4+).

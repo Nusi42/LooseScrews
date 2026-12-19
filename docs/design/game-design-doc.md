@@ -2,8 +2,8 @@
 
 Sep 29, 2026
 
-> Exported from the living design doc (a published page, not linked here).
-> The online doc is the source of truth for design discussion; re-export this file after significant changes.
+> This file is the design doc: the source of truth for the game's rules and design decisions.
+> Change it here, in the same change as the code or data it affects.
 
 ## Pitch and pillars
 
@@ -176,7 +176,7 @@ Every hit leaves a mark that lasts the whole match, so a long fight visibly carv
 - Every hit applies knockback in proportion to its damage; explosions push ships and debris outward.
 - Terrain has strength per region. Repeated fire wears through walls, and weak materials break first.
 - Debris is physical: it bounces, blocks shots, and can be shoved into enemies with the Fusion Charger or Magnet Sneeze.
-- Proposal: gravity wells bend missiles and debris, but energy bolts and kinetic rounds fly straight, so aiming stays readable.
+- Gravity wells pull ships, missiles, mines and debris, but energy bolts and kinetic rounds fly straight, so aiming stays readable. A well's pull stays well below a ship's thrust, even where wells overlap, so every ship can always fly out (it costs boost).
 - The Instability slider scales how easily damage turns into collapses.
 
 **Networking:** terrain edits are sent as parameters, such as "subtract a 3 u sphere at position P", so each edit costs about 16 B no matter how many voxels it touches. The server applies edits in tick order; every client re-runs them in the deterministic core and rebuilds the same mesh. Late joiners get the edit log with the share code, like the manual-edit delta list.
@@ -201,7 +201,7 @@ Generation is deterministic: the same seed plus the same slider values produce t
 
 **Share codes:** the Save button encodes a 64-bit seed, the slider values and the generator version into a code of about 20 characters, for example `LSx-7KQ2-M9FA-P0Z1`. Manual edits made after generation are stored as a separate delta list. Share codes double as invite links.
 
-**Monochrome levels as gameplay:** black-and-white levels contain pigment pickups. Carrying pigment colors your ship: stronger weapons, but visible to everyone. Staying gray blends you into the ink-shaded world. It is a stealth-versus-power trade-off.
+**Monochrome levels as gameplay:** black-and-white levels contain pigment pickups. Carrying pigment colors your ship: stronger weapons, but visible to everyone. Staying gray blends you into the ink-shaded world. It is a stealth-versus-power trade-off. Pigment wears off after a while and drops as a splash when you die. Paint keeps its colour in every level. In Last Color Standing, pigment pickups give back some of your colour instead.
 
 ## Game modes
 
@@ -222,6 +222,8 @@ PvP supports 2 to 32 players and coop 1 to 8. The Architect mode works in both.
 | The Architect | Asymmetric coop or PvP | 1 to 8 (coop) | One player moves the sliders live within a budget; the others must survive to the exit |
 | Belt Up | PvP, race | 2 to 8 | Race from symmetric start slots in an asteroid belt to the exit; the belt shields you from radiation but is full of rock, open space is fast but burns your hull; shoot, sneeze, bump and drop gravity wells to bend your rivals' paths |
 
+Each built mode's full rules, including the decisions for details this table leaves open (Team Brawl's kill target, Heist mining and carrying, Hot Reactor passing and fuse, Last Color Standing's drain and stalemate, duels, The Architect, Belt Up), are in [modes-and-lobby.md](../architecture/modes-and-lobby.md#the-modes-as-built); the numbers live in each mode's rule set in `data/rulesets/`.
+
 ### The Squeeze
 
 The squeeze is the terrain itself: walls grow inward from the level boundary, so tunnels narrow before they seal and anything caught between them is crushed. The generator does this by adding a growing solid shell to the terrain field, so it needs no separate zone system.
@@ -233,7 +235,7 @@ The squeeze is the terrain itself: walls grow inward from the level boundary, so
 
 ### Belt Up
 
-A race to an exit through an asteroid belt. The level is a ring of asteroids around an open centre, copied 8 times around the vertical axis and mirrored above and below the belt plane, so every start slot flies exactly the same course. Values are tuning starting points; details in milestone-4-plan.md §3.8.
+A race to an exit through an asteroid belt. The level is a ring of asteroids around an open centre, copied 8 times around the vertical axis and mirrored above and below the belt plane, so every start slot flies exactly the same course. Values are tuning starting points; the rules as built and the decisions behind them are in [moods-and-world.md](../architecture/moods-and-world.md#belt-up) and [modes-and-lobby.md](../architecture/modes-and-lobby.md#the-modes-as-built).
 
 - **Course:** one lap around the ring through 8 gates (600 to 900 u, depending on how far inside you fly), then a dive to a giant green EXIT sign at the centre. A match is 3 heats; points per place (10, 8, 6, 5, 4, 3, 2, 1), most points wins.
 - **Radiation:** the belt's dust shields you. Outside it, radiation burns your hull, faster the farther out you fly, and shields do not stop it. The belt is safe but crowded (its inner edge is the shortest line and the densest), open space is fast but hot. Hull never regenerates: shoot asteroids and scavenge their scrap if you need more.
@@ -312,6 +314,13 @@ A director AI rolls events, weighted by the Absurdity slider. Events stay rare i
 | Mimic pickups | A few pickups grow teeth and chase whoever flies nearest |
 | Level hiccups | Every few seconds the whole level jolts everything 2 u upward, with a hiccup sound, for 15 s |
 
+- **Absurdity:** the world's slider is its temperament and the rule set's Absurdity is the host's cap; the lower of the two counts (0 = no events).
+- **Funny, but fair:** every event is announced 3 s before anything changes (a banner, the announcer, a tell in the world such as the paw's shadow or the drone's siren), and an event aimed at a player names them. Damage from events never gives kill credit.
+- **Moods:** the level is calm, bored, grumpy or giddy, and the mood drifts during a match. A mood makes its own events more likely and sets the look and sound (a tint, dust colour, an ambient drone, a HUD badge); it has no other effect on play.
+- **Pacing:** no events in the first and last moments of a match, one at a time, with a gap between them, and no repeats while others can run. Modes leave out events that would break them.
+- An event whose look is not good enough yet stays switched off in its data file.
+- Exact timings, weights and numbers: the generated [comedy event reference](../../userDocs/reference/events.md); how it is built: [moods-and-world.md](../architecture/moods-and-world.md#comedy-director).
+
 ## Tech architecture
 
 One Rust core (world gen, physics, simulation) builds to WASM for the browser and the Tauri app and to native code for the server, so worlds are identical everywhere.
@@ -339,6 +348,8 @@ The browser and the Tauri app run the core as WASM, the server runs it natively,
 | Three.js or Babylon.js on WebGL2 | Widest reach, fastest start | Less headroom for compute-heavy terrain |
 
 Decision: WebGPU only, no WebGL2 renderer; current browsers support WebGPU.
+
+Look requirement: a strong first impression. The game should look modern, with rich effects and a correct sense of field of view and scale, and every visual change is judged by screenshots in a visual review. The quality bar, the reference hardware and the frame budgets are in [renderer.md](../architecture/renderer.md#quality-bar-budgets-and-rules).
 
 ### Networking
 

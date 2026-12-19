@@ -1,9 +1,57 @@
 # Browser renderer
 
-The WebGPU renderer in `web/src/renderer/` (visual-quality-plan.md VQ2, VQ5, VQ6, VQ7, VQ8
-and VQ9; M3 C1's mode effects). Terrain and objects come from the game (`game/chunks.ts`, `game/scene.ts`), particles from
+The WebGPU renderer in `web/src/renderer/` (the visual-quality track: HDR core and post, terrain
+shading, ships, particles, dynamic lights, atmosphere, sun occlusion, the first-impression
+screens; M3 C1's mode effects and the M4 looks). Terrain and objects come from the game (`game/chunks.ts`, `game/scene.ts`), particles from
 the effect library (`game/vfx.ts`); this page covers what happens from there to the screen.
-Wave D of M3 extends it into the full renderer reference.
+
+## Quality bar, budgets and rules
+
+**Requirement.** The first impression must be strong: players rarely give a game a second
+chance. Descent-likes live in dark, enclosed spaces, so the look is carried by light: coloured
+dynamic lights from every shot and explosion, emissive materials with bloom, and occlusion that
+gives rock its form. The bar: HDR rendering with a filmic tonemap (AgX) and sRGB output, MSAA;
+bloom and a colour grade per world type; smooth-shaded triplanar rock with smooth borders
+between materials and paint, specular on hard rock; GPU particles for every event (muzzle
+flashes, trails, impacts, explosions, exhaust, damage smoke, shield ripples, pickups, ambient
+dust); hulls with distinct silhouettes per class, team livery, glowing engines, a canopy and
+nav lights; a sensible field of view with a setting, a boost kick, and on-screen cues for the
+ship's size (cockpit frame, fit ring).
+
+**Reference hardware.** The *reference mid GPU* is the GTX 1660 / RX 6600 / Apple M1 class; the
+*integrated GPU* floor is the Iris Xe class. Budgets hold at 1920x1080: the whole frame at
+"high" on the reference mid GPU (`FRAME_BUDGET_MS`) with a share per timed pass
+(`PASS_BUDGETS_MS`, both in `web/src/gallery/scenes.ts`), and the integrated GPU at "medium"
+(`MEDIUM_BUDGET_MS` in `quality.ts`; the gallery's `--budget-scale 1.75`). Targets for the
+whole renderer:
+- 60 fps at 1080p "high" on the reference mid GPU in the scripted fight scene (worst frame
+  at most 20 ms over 60 s); "medium" holds 60 fps on an Iris Xe class GPU at 1080p (or 900p
+  with dynamic resolution);
+- zero WebGPU validation errors in the browser smoke, on Chrome and on Edge.
+
+Costs on this page are measured on a high-end desktop GPU (the development machine), unless
+they say otherwise. Estimates for the reference mid GPU assume about 1/5 of that GPU's fill rate
+and bandwidth and about 1/10 of its compute (a factor of 8-10 on pass times); they stay
+estimates until a run on reference-class hardware (dev-guide.md "Visual gallery and GPU
+budget").
+
+**Rules for renderer work.**
+- Visuals are client-only: they never change `ls-sim`, `ls-net` or `ls-server` behaviour, a
+  replay hash or a worldgen `sdf` golden hash. A client-only mesher change re-blesses only the
+  mesh golden hashes (determinism.md "Re-blessing after an intentional change").
+- Particles and lights are cosmetic and may use `Math.random`; nothing they compute feeds back
+  into the simulation or prediction.
+- New switches go into the single `RenderQuality` object (`quality.ts`, "Quality presets"
+  below); "low" keeps a cheap variant of the current look, not an older path. The previous look
+  of a feature stays behind a page flag (`?vfx=off`, `?shadows=off`, `?atmosphere=off`,
+  `view=legacy`, `legacyModels`, ...) for before shots and cost comparisons.
+- Every visual change adds its fixed-pose gallery scenes and takes before/after gallery labels
+  for the visual review (dev-guide.md "Visual gallery and GPU budget"). Pure TypeScript logic
+  (packing, maths, effect timelines, presets) gets `node --test` unit tests; shaders are
+  compiled by the browser smoke, which fails on any validation error and requires every
+  pipeline by label.
+- The terrain vertex attributes are part of the chunk-mesh contract (contracts.md "Chunk
+  meshes"): change it and that doc together.
 
 ## Frame
 
@@ -109,7 +157,8 @@ at 40 degrees, distance falloff `1 / (1 + 0.0025 d^2)`), strength `RenderSetting
 
 Cost (gallery, high-end desktop GPU, 1920x1080, high): 12 lights (`light-volley`) +0.01-0.02 ms; 64 lights
 in one cave tunnel (`light-storm`, most froxels hold 15-30 lights) about +0.07 ms (terrain
-+0.06, objects +0.01, compute 0.01). `node tools/browser-smoke/gallery.mjs --lights off`
++0.06, objects +0.01, compute 0.01); estimated 0.7-0.85 ms for 64 lights on the reference mid
+GPU. "Low" keeps 16 lights (cheap, and they carry gameplay information). `node tools/browser-smoke/gallery.mjs --lights off`
 renders the same frames without lights for the comparison.
 
 ## Sky, fog and per-world look (VQ7)
@@ -157,6 +206,14 @@ Per world type: open sky (Enclosure 0) has no height fog, density 0.0085 and a n
 tinted by the nebula; caverns (50) a warm dark haze, density 0.012 and a low-lying height fog;
 mine shafts (100) a sodium-orange haze, density 0.014. Worlds in between blend these; any
 Enclosure below 50 shows the sky.
+
+The sky is drawn after the MSAA resolve as an "under" composite because drawing it as the first
+draw of the multisampled pass cost the same ALU plus four sample writes per pixel; the planet
+surface is baked because per-pixel noise cost about a third of the pass. Cost (gallery,
+1920x1080, "high"): sky pass 0.04-0.05 ms, sky plus screen-space shafts 0.09 ms (`open-sun`);
+cave and mine scenes have no sky pass; the bake is a one-off at match start. Estimated on the
+reference mid GPU: 0.4-0.5 ms, 0.5-0.6 ms with shafts. `?atmosphere=off` renders without the
+per-world sky, fog and grade.
 
 **Rock at the hidden walls (VQP).** In open levels the sealing walls are hidden, so pillars
 that run floor to ceiling and rock cut by the level box used to end in a sharp, jagged cut
@@ -226,9 +283,21 @@ from the sun over the whole level (`depth16unorm`, 4096², about 0.09 u per texe
   sealed worlds have no sun. So the shafts belong to caverns with a few openings to the sky
   (Enclosure about 40-49): where an opening lets the sun in, the lit air between the shadowed
   walls reads as a shaft. Points outside the shadow map hold no dust.
-- Costs (gallery, high-end desktop GPU, 1920x1080, high): see visual-quality-plan.md "VQ9 as built".
+- **Why a shadow map** and not sun visibility baked per vertex in the mesher: a bake cannot stay
+  correct under edits (a crater in a ceiling opens the sun onto floors in other chunks, far
+  beyond `DIRTY_MARGIN`), its 1 u resolution gives blobs instead of shaft edges, and it would add
+  meshing time. The mesher, the generator and the hashes are untouched by sun occlusion.
+- Costs (gallery, high-end desktop GPU, 1920x1080, high; `?shadows=off` for the comparison):
+  terrain pass +0.01-0.04 ms where the sun can get in, none in sealed levels; volumetric
+  0.06 ms at "high", 0.04 ms at "medium"; map updates a full redraw 0.05-0.20 ms (at load and
+  when the region grows), one crater's two chunks 0.01-0.03 ms. Estimated on the reference mid
+  GPU: volumetric 0.4-0.6 ms, terrain lookups +0.1-0.4 ms, a crater's update 0.1-0.3 ms on the
+  frame after it, a full redraw 0.5-2 ms once at load. GPU memory: 32 MB (map) plus a
+  half-resolution `rgba16float` target.
   `?shadowbench=full|chunk` redraws the whole map, or two chunks' rectangles (one crater's
   remesh), every frame, so the gallery times the update (`shadow` label).
+- Shafts appear only in worlds of Enclosure 37-49; the default world (Enclosure 50) is sealed and
+  lit by the headlight, the hemisphere ambient and the dynamic lights alone.
 
 ## Camera, cockpit frame and fit ring (VQ1)
 
@@ -241,7 +310,9 @@ from the sun over the whole level (`depth16unorm`, 4096², about 0.09 u per texe
   every access in try/catch) and are set on the start screen.
 - **Cockpit hull frame** (`renderer/hullFrame.ts`, models in `renderer/hullFrameModels.ts`):
   the nose deck, side parts and canopy pillars of the own ship type, built with the VQ4 kit at
-  the VQ4 hull's dimensions and fit, seen from an eye above the hull's centre line. The canopy
+  the VQ4 hull's dimensions and fit, seen from an eye 0.17-0.26 u above the hull's centre line,
+  so the nose tip stays 15° or more below the crosshair and nothing covers the middle of the
+  view (`hullFrame.test.ts`). The canopy
   frame (VQP) is a window frame, not loose struts: each pillar is a dark beam with a lighter
   metal rail along its inner edge, a bow arches across the top of the view (higher in the
   middle; the Hauler keeps its heavy visor above it) and rounded corners join bow and pillars
@@ -256,7 +327,18 @@ from the sun over the whole level (`depth16unorm`, 4096², about 0.09 u per texe
 - **Fit ring** (`ui/fitRing.ts`, probes in `game/scaleCues.ts`): DOM/SVG, not GPU. ls-wasm
   `Game.sweepSphere` sweeps the own hull's sphere along the view (contact measured like the
   simulation's collision, `crates/ls-wasm/src/probe.rs`) and `Game.raycast` checks the aim
-  point; the ring is the hull radius projected at the contact's depth.
+  point; the ring is the hull radius projected at the contact's depth. A sweep, not a plain
+  ray: a ray through an opening would put the ring at the far wall (small, "fits"); the sweep
+  puts it where the hull would touch, so a ring bigger than the hole means "won't fit". Amber
+  ("blocked") when the aim point lies more than 0.6 u beyond the contact (a gap too narrow, or a
+  wall you would scrape), pale blue when the contact is the rock you aim at; it fades in between
+  12 and 8 u from rock and out when it outgrows the screen. The sweep reports what the
+  simulation does, including where a carved hole stops a ship that fits it geometrically (the
+  edit field is only a bound at the hole's rim). The probes run at 30 Hz (every second frame):
+  at most about 0.05 ms per frame at p90 (wasm, cavern, sky and mine worlds); the gallery's fit
+  scene is a worst case (0.17-0.2 ms per probe, its 120 carve edits are evaluated on every field read).
+  `--query view=legacy` in the gallery renders the old camera (75° vertical, no cockpit frame or
+  ring).
 
 ## Post settings and the grade hook
 
@@ -272,9 +354,14 @@ keep. Change a grade by assigning `renderer.settings.post.grade`; it applies on 
 it (or on top of `renderer.atmosphere.grade`). The gallery previews a preset with `--grade
 <preset>` (`?grade=`).
 
+Cost of the HDR chain (gallery, 1920x1080, "high"): post 0.08 ms, MSAA 4x about +0.03 ms on the
+terrain pass; at 3840x2160 post 0.22 ms and MSAA about +0.11 ms. Estimated on the reference mid
+GPU: post 0.4-0.9 ms, MSAA 0.15-0.3 ms (the gallery splits MSAA's share between the terrain and
+objects budgets).
+
 ## Ink look (Palette, M4 A7)
 
-The Palette slider (milestone-4-plan.md §3.3) turns the world from full colour into
+The Palette slider ([moods-and-world.md](moods-and-world.md#classic-levels)) turns the world from full colour into
 black-and-white ink. `ink.ts` maps the slider to an `InkLook` (`inkForPalette`; the atmosphere
 carries it as `Atmosphere.ink`, `setAtmosphere` puts it into `settings.post.ink`) and the grade's
 saturation factor (`paletteSaturation`, used by `worldGrade`):
@@ -327,8 +414,7 @@ HSV saturation with a mean hue shift of 2.5 degrees (the old 90 % desaturation l
 **Cost** (gallery, high-end desktop GPU, 1920x1080, "high"): the ink pass 0.04-0.05 ms, the composite
 +0.03-0.05 ms over Palette 0 (`post` 0.08 -> 0.11-0.13 ms) in every palette scene. At the VQ
 plans' factor of about 8-10 for the reference mid GPU that is about 0.3-0.45 ms for the pass and
-0.3-0.5 ms in the composite, inside the plan's 0.8 ms ink share (estimated; the integrated GPU
-of the development machine was not available to headless WebGPU for a floor run).
+0.3-0.5 ms in the composite, inside the 0.8 ms ink share (estimated, not measured).
 `PASS_BUDGETS_MS.ink` = 0.8 ms.
 
 Gallery scenes: `palette-{0,40,65,85,100}` (caves with the four hulls), `palette-<p>-mine`,
@@ -339,7 +425,7 @@ render only: the share code keeps its own value).
 ## World effects (M4 B5)
 
 What the sliders put into the level and the level's mood, drawn on the client
-(milestone-4-plan.md §3.1, §3.3, §3.4). The game side is `game/worldFx.ts`
+([moods-and-world.md](moods-and-world.md#world-physics)). The game side is `game/worldFx.ts`
 (`WorldVisuals`: one call per frame from `main.ts`) and `game/moodFx.ts`; the
 gallery scenes are `gallery/moodScenes.ts` (data) and `gallery/worldScenes.ts`
 (set-up); `?worldfx=off` draws everything without B5 (before shots).
@@ -372,7 +458,7 @@ plans' factor of 8-10 that is 0.3-0.5 ms on the reference mid GPU against the
 
 ## Comedy event visuals (M4 C1)
 
-The looks of the comedy events (milestone-4-plan.md §3.2). The game side is
+The looks of the comedy events ([moods-and-world.md](moods-and-world.md#events)). The game side is
 `game/events/`: `index.ts` (`EventVisuals`, the hub main.ts and the gallery
 call), one module per event, `fx.ts` (what the event does now), `shots.ts`
 (projectiles followed between frames), `info.ts` (names, accents, icons). The
@@ -448,17 +534,17 @@ event gets the pill but no line.
   twinkles: 0.1-0.6 u features) fades out from `CAKE_DETAIL_NEAR_U` (30 u) over
   `CAKE_DETAIL_FADE_U` (15 u) and is skipped beyond (D5).
 
-**Cost** (gallery, high-end desktop GPU, 1920x1080, "high", label `c1-final`): see the
-milestone plan's C1 note; every strip is within budget. The side view's
+**Cost** (gallery, high-end desktop GPU, 1920x1080, "high", label `c1-final`): every
+strip is within budget. The side view's
 terrain pass rises from about 0.21 to 0.37-0.48 ms (back faces drawn, the
 cave behind the plane in view), the cake branch adds 0.1-0.15 ms to the
 terrain pass when it covers the screen, props and particles stay below
-0.05 ms. At the VQ plans' factor of 8-10 the worst event frame is about
+0.05 ms. At the reference factor of 8-10 ("Quality bar, budgets and rules") the worst event frame is about
 1 ms on the reference mid GPU against the 1.0 ms event share (estimated).
 
 ## Event visitors (M4 C2)
 
-The visitors of five comedy events (milestone-4-plan.md §3.2: Tax drone, Pizza
+The visitors of five comedy events ([moods-and-world.md](moods-and-world.md#events): Tax drone, Pizza
 delivery, Customer survey, Mimic pickups, Gossip wall), drawn from the sim's
 props (`ReplicatedKind::{Drone, Mimic, GossipFace}`), the mood view and the
 `CueKind::EventOutcome` cues (value = event index << 8 | outcome byte). One
@@ -500,12 +586,12 @@ results). Labels `c2-before` (`--query visitors=off`) and `c2-after`.
 **Cost** (gallery, high-end desktop GPU, 1920x1080, "high"): the objects pass 0.01-0.04 ms
 with a visitor in view (0.00-0.03 ms without the C2 meshes), particles +0.02
 ms; frames 0.31-0.64 ms in all 15 strip frames. A visitor is 6-12 instances
-(a pizza in progress up to 24 more) and 1-3 point lights. At the VQ factor of 8-10, 0.3-0.5 ms on the reference mid
+(a pizza in progress up to 24 more) and 1-3 point lights. At the reference factor of 8-10, 0.3-0.5 ms on the reference mid
 GPU against the 1.0 ms event share (estimated, not measured).
 
 ## Event visuals: the spectacles (M4 C3)
 
-These are the looks and sounds of B3's five spectacle events (milestone-4-plan.md §3.2):
+These are the looks and sounds of B3's five spectacle events ([moods-and-world.md](moods-and-world.md#events)):
 Duck parade, Hat rain, Cat paw, Disco inferno and the Tired announcer. They live in
 `game/events/` as one module per event behind `spectacles.ts` (`SpectacleVisuals`). `main.ts`
 calls it once per frame after the world visuals: `update`, then `addToScene` after the scene
@@ -549,12 +635,12 @@ is reported as its own pass, `killcam`.
 
 **Cost** (gallery, high-end desktop GPU, 1920x1080, "high"): objects 0.01-0.06 ms, particles 0.02-0.03 ms
 and the kill-cam window 0.04-0.05 ms in every strip. Whole frames are 0.27-0.60 ms, all within
-budget. At the VQ plans' factor of 8-10 that is about 0.3-0.9 ms for the event visuals on the
+budget. At the reference factor of 8-10 ("Quality bar, budgets and rules") that is about 0.3-0.9 ms for the event visuals on the
 reference mid GPU, against the 1.0 ms share (estimated, not measured).
 
 ## Belt Up (M4 C7)
 
-What a belt level shows besides its rock (milestone-4-plan.md §3.8 "Visuals" and "HUD"). The
+What a belt level shows besides its rock ([moods-and-world.md](moods-and-world.md#belt-up)). The
 game side is `game/race/` (`RaceClient` in `index.ts`: one object `main.ts` calls once a frame;
 `raceFx.ts` the visuals, sounds and particles; `course.ts` the course maths), the HUD is
 `ui/raceHud.ts` (+ `raceHud.css`), the gallery scenes `gallery/raceScenes.ts` (data) and
@@ -583,9 +669,10 @@ and glints (additive, alpha by `max`) and draws the sign quad. Uniform layout in
 
 **Cost** (gallery, high-end desktop GPU, 1920x1080, "high", the nine `belt-*` scenes): volume 0.04-0.06 ms,
 surface and sign 0.06-0.08 ms, the radiation pass +0.02-0.04 ms while irradiated: `belt`
-0.10-0.18 ms in total. At the VQ plans' factor of 8-10 for the reference mid GPU that is
-0.8-1.8 ms against the plan's 0.8 ms share for the belt and radiation looks (estimated, not
-measured; see the milestone plan's C7 note). `PASS_BUDGETS_MS.belt` = 0.8 ms.
+0.10-0.18 ms in total. At the reference factor of 8-10 ("Quality bar, budgets and rules") for the reference mid GPU that is
+0.8-1.8 ms against the 0.8 ms share for the belt and radiation looks (estimated, not
+measured; if a reference run fails, cheaper "medium" and "low" settings are the
+fallback: fewer march steps, no glints). `PASS_BUDGETS_MS.belt` = 0.8 ms.
 
 **HUD** (`ui/raceHud.ts`, a pure model and a DOM class that writes only changes): start lights
 (five lamps, "BELT UP!" at the go), the position card (place of the field, heat and points, the
@@ -618,8 +705,8 @@ the half-FOV tangents) and the linear depth. Everything fades with the exp2 dist
 
 Cost (gallery, high-end desktop GPU, 1920x1080, "high", timed as `mode`): zones, beams and halos
 0.03-0.05 ms (`heist-*`, `reactor`); a Squeeze wall filling the whole screen 0.08-0.10 ms
-(`squeeze-warn`, `squeeze-close`). At the VQ plans' factor of about 10 for the reference mid
-GPU that is 0.3-0.5 ms and 0.8-1.0 ms for the worst case; the gallery budget is
+(`squeeze-warn`, `squeeze-close`). At the reference factor of about 10 ("Quality bar, budgets and
+rules") that is 0.3-0.5 ms and 0.8-1.0 ms for the worst case; the gallery budget is
 `PASS_BUDGETS_MS.mode` = 1.0 ms.
 
 **Last Color Standing keep mask.** The grade's monochrome (`ColorGrade.monochrome`) applies
@@ -688,7 +775,7 @@ well inside the 4 ms terrain share. Estimated on the reference mid GPU (factor a
 mode and particles 0.3-0.9 ms together, within the 1.0 ms event-visuals share. On the development machine's
 integrated GPU (D5, `--power low`) the early clip, the front-to-back order and the map view's
 `DETAIL` 0 took `architect-overview` from 58.2 to 47.9 ms (terrain 53.7 to 43.4 ms); the
-integrated GPU is about 69x slower than the high-end desktop GPU there (milestone plan, D5).
+integrated GPU is about 69x slower than the high-end desktop GPU there ([dev-guide.md](../dev-guide.md#visual-gallery-and-gpu-budget), integrated-GPU floor).
 
 ## Particles (VQ5)
 
@@ -725,7 +812,35 @@ integrated GPU is about 69x slower than the high-end desktop GPU there (mileston
 - **Cost** (`particles-stress` gallery scene, 21 900 live particles: an explosion every frame,
   120 bolts with trails, four boosting hulls; high-end desktop GPU, 1920x1080, "high"): 0.13-0.19 ms. A
   smoke-only worst case (15 000 large smoke puffs) 0.40 ms with the half-resolution split,
-  1.12 ms without it.
+  1.12 ms without it; fights, explosions and the hull lineup 0.02-0.03 ms; "medium" 0.11 ms
+  (16 000 live), "low" 0.05 ms (8 200). Estimated on the reference mid GPU: the stress scene
+  0.8-1.0 ms, normal fights 0.1-0.2 ms.
+
+### Effect library (VQ5)
+
+`game/vfxLibrary.ts` (pure functions over a sink and an RNG) builds the effects; `game/vfx.ts`
+(`Vfx.update`, once per frame from `main.ts`) wires them to the game state. Data-driven:
+`VFX_SHAPES` maps each visual shape to its core, trail, muzzle, impact and explosion radius,
+and the weapon's visual colour and scale tint and size it (dev-guide.md 8.6), so a weapon with
+an existing shape needs no client code.
+
+- **Projectiles** carry no ids on the wire: `Vfx` matches them frame to frame by owner, visual
+  and predicted position. A new one next to its owner gets a muzzle flash per family; one that
+  disappears gets its impact (sparks, rock dust and shards on rock, plasma, paint, a thud, an
+  explosion; a shield ripple next to a shielded ship; none inside the own ship or beyond 220 u).
+  Energy shapes draw as particle cores and ribbon trails instead of meshes (`scene.ts` skips
+  them with the `vfx` extra).
+- **Explosion size** comes from the shape and the visual scale (radius x scale^1.5), not from
+  the weapon's splash radius, which the client does not know. Camera shake by distance and size
+  (`Vfx.shake`).
+- **Ships**: flames glued to the hull's nozzles (`engineMountsOf`, found once in the hull
+  meshes), a boost plume, none while cloaked; a death explosion throws hull-shard sprites (the
+  wreck itself is the replicated entity, which then smoulders); damage smoke below 30 % hull and
+  fire below 15 %. Other ships' hull is not replicated, so the damage smoke sums the hit cues a
+  ship took since it spawned against its type's hull (repairs are not seen). The hit cue is
+  client-only: ls-wasm turns hits into cues of kind `CUE_HIT` in `takeCues()`.
+- **Lights**: `Vfx.lightSink` emits the muzzle, impact, explosion and death pulses into
+  `LightFx` ("Dynamic lights" above).
 
 ### Charge-up (VQP)
 
@@ -786,7 +901,7 @@ the shot-based events. Screenshots: `target/browser-smoke/event-<id>-{1-tell,2-p
 | Level | MSAA | Bloom mips | Lights | Particles (ring, spawn density, motes, half-res above) | Light shafts | Volumetric shafts (VQ9) | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | high | 4x | 6 | 128 | 32 768, 1, 1500, 32 px | yes | 1/2 res, 24 steps | default |
-| medium | 4x | 4 | 32 | 16 384, 0.6, 800, 20 px | no | 1/3 res, 16 steps | WebGPU has no 2x MSAA (the plan's medium 2x); medium saves on bloom, lights, particles and shafts |
+| medium | 4x | 4 | 32 | 16 384, 0.6, 800, 20 px | no | 1/3 res, 16 steps | WebGPU has only 1x and 4x MSAA, so medium saves on bloom, lights, particles and shafts |
 | low | 1x | 0 | 16 | 8 192, 0.35, none, 12 px | no | off | still HDR + tonemap (rgba16float render targets are core WebGPU), one composite pass; terrain without the grain, vein and macro samples (`terrainDetail: false`) |
 
 `?quality=low|medium|high` forces a level. Otherwise the renderer starts at "high" and, once it
@@ -852,8 +967,17 @@ sky 0.05, post 0.08, hull view `bay` 0.04), `lobby-flythrough` 0.26 ms, `ship-ba
 The terrain pipeline has its own layout: group 0 the frame uniforms, group 1 the texture
 array, an anisotropic (8x) trilinear repeat sampler and `TerrainParams`. Paint and state
 shading run only on fragments whose triangle has paint or a state (uniform rock skips that
-ALU; `fwidth` is taken before the branch). Specular from VQ6's dynamic lights is not included
-(they reach the diffuse term through `light()`).
+ALU; `fwidth` is taken before the branch). Strata are an albedo tint (no ledge normals).
+"Low" (`terrainDetail: false`) is a cheap variant of the same look; the old per-cube hash
+shading is gone.
+
+Cost (gallery, 1920x1080, "high", terrain pass): 0.09-0.29 ms over the cave, tunnel, open-sky,
+mine-shaft, material-border, paint-edge and surface-state scenes (open sky the highest), "low"
+0.07-0.22 ms. Estimated on the reference mid GPU: 1.8-2.9 ms against the terrain share, open
+sky slightly above; if a reference run confirms that, the first savings are the macro sample
+(3 of 9 texture samples) and the second GGX lobe. Blend weights on the CPU (`terrainBlend.ts`,
+a 15 500-triangle chunk): 0.14-0.2 ms without borders, about 0.6 ms with a border across it,
+on top of the chunk's wasm meshing.
 
 ## Shader files
 
@@ -876,3 +1000,12 @@ Material colour literals are display values linearised at build time (`lin(...)`
 nav-light and lamp strengths are HDR radiance constants in `models/shading.ts` (VQ6 retuned
 them for HDR: engines 2.6 idle and 7.5 boosting, nav lights 1.4 steady plus a 7.0 flash, lamps
 4.5), so idle engines and steady nav lights bloom softly and boost and the nav flash hard.
+
+Hulls (`models/ships.ts`, built with the kit, dev-guide.md 8.6) are fitted so their farthest
+vertex lies on the hitbox sphere; mesh kinds per ship type (`ship_<type>`, `wreck_<type>`;
+`ship` and `wreck` are the Tinker's fallback). Decoys and ghosts take the owner's hull
+(`SceneExtras.shipTypeOf`). The sim's wreck entity carries no ship type, so
+`game/wrecks.ts` (`WreckTypes`) matches a new wreck to a ship death seen within 3 u and 3 s, and
+a wreck without one (joined late) takes a stable type from its id; cosmetic only. Cost
+(`?view=ships&bench=1`: 8 ships, 200 props and 8 wrecks per copy, 1920x1080): about 0.01 ms
+per copy (126 000 triangles); even 20x slower that stays inside the objects share.

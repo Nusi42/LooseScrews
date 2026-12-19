@@ -1,6 +1,8 @@
 # Directory service (`ls-directory`)
 
-The optional service behind the browser's server list (M3, [milestone-3-plan.md §3.1](../milestone-3-plan.md#31-framework-and-lobby)).
+The optional service behind the browser's server list (M3; how servers, browsers and duels use
+it: [modes-and-lobby.md](modes-and-lobby.md#identity-parties-invite-links-duels)). There is no
+public directory by default: hosts opt in with `--directory`, browsers take `?directory=`.
 Game servers that opt in register with heartbeats; browsers read the list and ping the servers
 themselves; the directory also relays short-lived invites (duel challenges across servers). A game
 server never depends on it: without `--directory` it runs exactly as before and stays reachable by

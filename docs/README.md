@@ -10,14 +10,11 @@ working on the repo are in [`CLAUDE.md`](../CLAUDE.md).
 | --- | --- |
 | [dev-guide.md](dev-guide.md) | Toolchain, building, running server + client + bots, tests, CI, e2e, profiling; adding a [weapon](dev-guide.md#8-adding-a-weapon) (data, hooks, commands, registry, tests, client, bots), a [rule set](dev-guide.md#9-adding-a-rule-set) ([codes and the editor](dev-guide.md#rule-set-codes-and-the-editor), [balance lists](dev-guide.md#balance-lists)), a [gadget](dev-guide.md#10-adding-a-gadget); [ship types](dev-guide.md#11-ship-types); the [browser smoke test](dev-guide.md#12-browser-smoke-test), the [visual gallery](dev-guide.md#visual-gallery-and-gpu-budget) and the [README media recorder](dev-guide.md#readme-media); the [generated player reference](dev-guide.md#generated-player-reference); [release builds](dev-guide.md#release-builds) (path remapping, the release privacy scanner, the release checklist); [work folders](dev-guide.md#work-folders) (master repo, clones, hooks, guards) |
 | [adr/](adr/) | Architecture decision records: [0001 master repo and work folders](adr/0001-master-repo-and-work-folders.md), [0002 public repository](adr/0002-public-repository.md), [0003 licensing](adr/0003-licensing.md), [0004 local verification](adr/0004-local-verification.md), [0005 linear history and the push plan](adr/0005-linear-history.md), [0006 shipped files do not reveal the build machine](adr/0006-release-privacy.md) |
-| [implementation-plan.md](implementation-plan.md) | Milestone 1 scope, module specs with acceptance criteria, work waves and current status, later milestones |
-| [milestone-2-plan.md](milestone-2-plan.md) | Milestone 2 (arsenal and physics): scope, design decisions (numbers the design doc leaves open), waves and their status, acceptance criteria with evidence |
-| [milestone-3-plan.md](milestone-3-plan.md) | Milestone 3 (modes and lobby): scope incl. carried-over items, design decisions, waves and packages with their "as built" notes, determinism and handshake impacts, acceptance criteria |
-| [milestone-4-plan.md](milestone-4-plan.md) | Milestone 4 (the level has moods; approved): comedy director and the 18 events, the remaining sliders, monochrome levels and pigment, The Architect, the asteroid belt and the racing mode Belt Up, the Paperweight, world workshop, audio; carried-over items, design decisions, determinism and handshake impacts, waves and packages with their "as built" notes, acceptance criteria, decisions |
+| [implementation-plan.md](implementation-plan.md) | Milestone 1 scope, module specs with acceptance criteria, work waves, the status of every milestone, carried-over items and the open items of finished milestones |
 | [milestone-5-plan.md](milestone-5-plan.md) | Milestone 5 (platforms and ops; decided, starts after the audit fix wave): Windows Tauri desktop app with a native UDP bridge (QUIC datagrams), regional deployment artifacts with Nomad, ops endpoints and drain, Quick play and a local multi-region simulation, protocol 7 bandwidth and lag compensation, server hardening and CPU-time ticks; WebGPU only (WebRTC and WebGL2 fallbacks dropped, no real cloud deployment); carried-over items and M3/M4 leftovers, design decisions, determinism and handshake impacts, waves and packages, acceptance criteria, risks, decisions |
 | [code-quality.md](code-quality.md) | Mandatory code rules SSOT, ODR, DRY for all existing and new code, the review checklist and how they are enforced |
 | [code-quality-audit.md](code-quality-audit.md) | SSOT/ODR/DRY audit of the whole code base: 106 findings, eight fix packages plus a remesh performance package that run as one wave before milestone 5, acceptance criteria, and the ten decisions |
-| [design/game-design-doc.md](design/game-design-doc.md) | The game: rules, ships, weapons, modes (exported from the living design doc; source of truth for game rules) |
+| [design/game-design-doc.md](design/game-design-doc.md) | The game: rules, ships, weapons, modes (the design doc itself; source of truth for game rules) |
 
 ## Architecture
 
@@ -58,7 +55,7 @@ Crate-level rustdoc (`//!` at the top of each `lib.rs`) summarises every crate's
 - Changing a cross-crate contract means updating [contracts.md](architecture/contracts.md) in the
   same change; changing commands means updating [dev-guide.md](dev-guide.md), changing rules or
   layout also [`CLAUDE.md`](../CLAUDE.md) (rules and pointers only; it links here for the rest).
-- `docs/design/` is an export of the living design doc; change the living doc, then re-export.
+- `docs/design/` holds the design doc itself; design changes are made there.
 - `userDocs/reference/*.md` are generated from `data/` by `node tools/gen-weapon-docs.mjs`
   ([dev-guide](dev-guide.md#generated-player-reference)); CI fails while they are stale.
   Player-facing prose (the manual, the hosting guide) is written by hand in `userDocs/`;

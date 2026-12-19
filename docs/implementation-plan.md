@@ -1,6 +1,6 @@
 # Loose Screws — Implementation Plan
 
-Status: Milestone 1 (vertical slice) done — waves 1 to 5 committed (last: `b39e445`), see [section 5.1](#51-milestone-1-status); the current milestone is [M2, arsenal and physics](milestone-2-plan.md), which also closed most of the M1 gaps listed there · Source design: [design/game-design-doc.md](design/game-design-doc.md) · Developer docs: [README.md](README.md)
+Status: Milestones 1 to 4 done (M1: [section 5.1](#51-milestone-1-status)); the current milestone is M5, see [§8 Milestones](#8-milestones) and the [open items](#open-items) · Source design: [design/game-design-doc.md](design/game-design-doc.md) · Developer docs: [README.md](README.md)
 
 Milestone 1 proves the three riskiest parts of the design before anything else is built:
 
@@ -173,7 +173,7 @@ Acceptance criteria (section 4):
 | 4.7 ls-bots | CLI and behaviours | Met |
 
 Gaps left at the end of M1 (kept as written then; M2 closed several, see the notes in
-brackets and [milestone-2-plan.md](milestone-2-plan.md)):
+brackets):
 
 - **Browser acceptance is manual.** No automated browser run covers 4.6 (WebGPU rendering,
   pointer lock, WebTransport in a real browser); a headless-browser smoke test would close it.
@@ -224,9 +224,9 @@ Commands and details: [dev-guide.md](dev-guide.md#4-tests) and [architecture/det
 | Milestone | Status | Content |
 | --- | --- | --- |
 | M1 Vertical slice | Done | See sections 1–5 |
-| M2 Arsenal and physics | Done | All weapons from the design doc, Tectonic Charge, debris physics, surface states, ship types, gadgets (Shield, Cloak, Decoy), rule set editor — see [milestone-2-plan.md](milestone-2-plan.md) |
-| M3 Modes and lobby | Done with exceptions (soak tick p99 on a quiet machine, private rooms' tick budget under load, the Tectonic collapse tick) — [milestone-3-plan.md](milestone-3-plan.md#milestone-summary) | Team Brawl, The Squeeze, Instagib, Heist, Hot Reactor, Last Color Standing, duels; lobby in `ls-server` with match rotation, optional directory service for the server list, invites, party codes ([modes-and-lobby.md](architecture/modes-and-lobby.md)) |
-| M4 The level has moods | Done with exceptions (review sign-off of the gallery and Belt Up looks pending; thin-rock steps and the cave-in remesh budget partly met; soak: bot-process stalls caused 6 server input-starvation warnings, tick p99 met outside load bursts) — [milestone-4-plan.md](milestone-4-plan.md#milestone-summary) | Comedy director with moods and all 18 events, remaining sliders (verticality, gravity chaos, palette, instability), monochrome levels and pigment, The Architect, the asteroid belt and the racing mode Belt Up, the Paperweight, world workshop, audio foundation ([moods-and-world.md](architecture/moods-and-world.md)); carried over: Tectonic collapse tick, dual contouring in play; M3 leftovers: thin-rock jaggies, bore-rim folds, reference mid-GPU timings, teams 3/4 spawn zones, quiet-machine soak (status below) |
+| M2 Arsenal and physics | Done | All weapons from the design doc, Tectonic Charge, debris physics, surface states, ship types, gadgets (Shield, Cloak, Decoy), rule set editor ([arsenal-framework.md](architecture/arsenal-framework.md)) |
+| M3 Modes and lobby | Done with exceptions (soak tick p99 on a quiet machine, private rooms' tick budget under load, the Tectonic collapse tick; all later closed or listed under [open items](#open-items)) | Team Brawl, The Squeeze, Instagib, Heist, Hot Reactor, Last Color Standing, duels; lobby in `ls-server` with match rotation, optional directory service for the server list, invites, party codes ([modes-and-lobby.md](architecture/modes-and-lobby.md)) |
+| M4 The level has moods | Done with exceptions (review sign-off of the gallery and Belt Up looks pending; thin-rock steps and the cave-in remesh budget partly met; soak: bot-process stalls caused 6 server input-starvation warnings, tick p99 met outside load bursts; see [open items](#open-items)) | Comedy director with moods and all 18 events, remaining sliders (verticality, gravity chaos, palette, instability), monochrome levels and pigment, The Architect, the asteroid belt and the racing mode Belt Up, the Paperweight, world workshop, audio foundation ([moods-and-world.md](architecture/moods-and-world.md)); carried over: Tectonic collapse tick, dual contouring in play; M3 leftovers: thin-rock jaggies, bore-rim folds, reference mid-GPU timings, teams 3/4 spawn zones, quiet-machine soak (status below) |
 | M5 Platforms and ops | Next: plan decided, starts after the code-quality audit's fix wave — [milestone-5-plan.md](milestone-5-plan.md) (decisions in §8) | Tauri app for Windows with UDP (QUIC datagrams), regional deployment artifacts with Nomad and a local multi-region simulation (no real cloud deployment in M5), bandwidth optimization; dropped: the WebRTC and WebGL2 fallbacks (WebGPU only); carried over: every M5 item below, the M3 security gaps, the M4 exceptions, the own-death kill-cam and the grumpy mood's cave-ins |
 | M6 Coop and business | Planned | Deep Dig, Tethered, Escort the Intern; cosmetics store, creator economy |
 
@@ -235,8 +235,8 @@ Commands and details: [dev-guide.md](dev-guide.md#4-tests) and [architecture/det
 Open items from finished milestones, scheduled into the milestone where they fit. Each
 milestone plan copies its items into its own scope table when it starts.
 
-**M3 Modes and lobby** (all five taken into [milestone-3-plan.md](milestone-3-plan.md) §1;
-four closed, one partly closed and its rest moved to M4)
+**M3 Modes and lobby** (all five taken into M3; four closed, one partly closed and its rest
+moved to M4)
 - **Match rebuild blocks joins.** *From M1.* **Closed in M3 A3:** the next room (warm-up or
   match) is built on an `ls-build` worker thread while the current room keeps running, and
   swapped in with a new `Welcome` on the open connection; a join during a build joins the
@@ -245,8 +245,7 @@ four closed, one partly closed and its rest moved to M4)
   (the join is served by the running room, checked by its `Welcome` epoch, with a 2 s build
   delay; wall clock under half of it; 14 ms in a wave D re-run); C3's e2e rotation (`--playlist quick`, 9 matches, 144
   in-place transitions, 0 disconnects). The 200 ms wall-clock figure was measured in the wave D
-  soak: 24 Welcome probes during next-room builds over 60 minutes, worst 14.5 ms
-  (milestone-3-plan.md "Milestone soak").
+  soak: 24 Welcome probes during next-room builds over 60 minutes, worst 14.5 ms.
 - **Tectonic collapse tick spike.** *From M2.* **Partly closed in M3 A1:** the crack craters
   are spread over the next 6 ticks (at most 16 per tick, the same set as before:
   `tectonic_charge::tests::cracks_spread_over_six_ticks_and_match_the_m2_set`), so the crack
@@ -268,8 +267,8 @@ four closed, one partly closed and its rest moved to M4)
   `second_acquire_reuses_the_build`, `tests/nav_cache.rs` (release, 8 bots on one world: 3.7-5.7 s
   of navigation time per bot before, 0.44-0.63 s after, 8.4-9.1x).
 
-**M4 The level has moods** (both items taken into [milestone-4-plan.md](milestone-4-plan.md) §1
-and §3.6; both closed, see below; the M3 leftovers M4 also took over are listed after them)
+**M4 The level has moods** (both items taken into M4; both closed, see below; the M3 leftovers
+M4 also took over are listed after them)
 - **Tectonic collapse tick (rest of the M2 item).** The collapse tick's single 35 u crater still
   costs about 3.5-5 ms in release (target: under 2 ms; p99 is unaffected). Make the big crater's
   bake cheaper in `ls-worldgen` (skip `room_open` for corners the edit leaves unchanged, or bake
@@ -287,18 +286,16 @@ and §3.6; both closed, see below; the M3 leftovers M4 also took over are listed
 - **Dual contouring in play.** The sharp-edged mesher is golden-hashed and seam-free but costs
   4–13 ms per busy chunk against 0.5–0.8 ms for surface nets, so gameplay still meshes with
   surface nets. Make it fit the per-frame remesh budget (or remesh with it in the background)
-  to get the crisp mine look from the design doc. *From M1.* **Closed in M4 A2** (the approach of
-  milestone-4-plan.md §3.6, open question 10): the surface-nets mesher places the vertex of
+  to get the crisp mine look from the design doc. *From M1.* **Closed in M4 A2**: the surface-nets mesher places the vertex of
   sharp-feature cells by dual contouring's QEF (`feature_vertex`), so mine shafts get true
   edges and corners while AO, material weights, thin passes and seams stay; mine-shaft corner
   error at feature cells p95 0.400 -> 0.025 u (0.041 u on generator version 4;
   `mesh_quality`'s `mine_shaft_corners_are_sharp` bounds it at 0.045 u). The mesh time rose
-  25-47 % against the planned +20 %; **Decision: that cost is accepted**
-  (milestone-4-plan.md §8.2), with The Squeeze remesh benchmark's p99 limit at the 4 ms client
+  25-47 % against the planned +20 %; **Decision: that cost is accepted**, with The Squeeze remesh benchmark's p99 limit at the 4 ms client
   frame budget (`crates/ls-game/tests/squeeze.rs` passes in a re-run). The standalone
   `dual_contouring` mesher stays as a golden-hashed reference.
 
-M3 leftovers taken into M4 ([milestone-4-plan.md](milestone-4-plan.md) §1, §3.6):
+M3 leftovers taken into M4:
 - **Teams 3 and 4 spawn zones.** **Closed in M4 A1:** generator version 4 adds a cavern at each
   z end; `ls_game::setup` spawns teams 2 and 3 there with 3 and 4 teams (the setup sweep and a
   4-team spawn test).
@@ -309,22 +306,20 @@ M3 leftovers taken into M4 ([milestone-4-plan.md](milestone-4-plan.md) §1, §3.
   (no holes, faces within 0.001 u; `thin_rock_blades_are_drawn_whole`), but the `cave-sunbeam`
   left-edge jaggies sit on 0.85-0.9 u shells and are unchanged; open for
   review in M4 D5 (accept, or a wider thin-rock threshold with its mesh cost).
-- **Quiet-machine soak.** **Closed:** the M3 soak re-run on a quiet machine (see
-  milestone-3-plan.md "Soak re-run") met tick p99 < 4 ms per room and the 12:04 stall did not
+- **Quiet-machine soak.** **Closed:** the M3 soak re-run on a quiet machine met tick p99 < 4 ms per room and the 12:04 stall did not
   recur; its cause stays unattributed (no per-tick log of slow steps exists yet). The M4 soak
   (wave D's D4) met tick p99 < 4 ms per room outside load bursts again; its open
-  items (bot-process stalls) are in milestone-4-plan.md "Milestone soak".
+  items (bot-process stalls) are scheduled in M5 ([open items](#open-items)).
 - **Reference mid-GPU timings.** **Open, rescheduled:** no GTX 1660 / RX 6600 / M1 class machine
   was available; every M4 package recorded its GPU cost on a high-end desktop GPU with an estimate for the
   reference class (decision §8 question 11: measure the development machine's integrated
   GPU as a floor in M4 D5, keep the criterion "estimated"). The measured run moves to M5 unless hardware turns up
   during D5.
 
-Open at the end of wave C, not built in M4 and moved with the cut order of
-milestone-4-plan.md §7 (to be confirmed when M4 closes):
-- **Kill-cam after your own death** (§3.7, open question 13): the kill-cam window exists for the
+Open at the end of M4's wave C, not built in M4 (first item of M4's cut order):
+- **Kill-cam after your own death**: the kill-cam window exists for the
   Tired announcer event only (`web/src/game/killcam.ts`); the setting "after your own death in
-  modes with respawns" is the first item of the §7 cut order. Moves to M5 (client work, no
+  modes with respawns" was the first item of the cut order. Moves to M5 (client work, no
   protocol change).
 
 **M5 Platforms and ops** (all taken into [milestone-5-plan.md](milestone-5-plan.md) §1, decided)
@@ -350,4 +345,129 @@ milestone-4-plan.md §7 (to be confirmed when M4 closes):
   10): no rented GPU; the maintainer measures on real hardware separately, outside the M5
   packages. *From M3, via M4.*
 - **Kill-cam after your own death** (setting, default on in respawn modes, skipped by any key).
-  *From M4 (§3.7); confirmed for M5 wave A (M5 question 11).*
+  *From M4; confirmed for M5 wave A (M5 question 11).*
+
+### Open items
+
+Everything still open from the finished milestones (M2, M3, M4 and the visual quality track),
+in one list. The decisions and rules of those milestones live in the standing docs
+([moods-and-world.md](architecture/moods-and-world.md),
+[modes-and-lobby.md](architecture/modes-and-lobby.md),
+[arsenal-framework.md](architecture/arsenal-framework.md),
+[renderer.md](architecture/renderer.md), [audio.md](architecture/audio.md), the
+[design doc](design/game-design-doc.md)). Items marked *M5* are scheduled in
+[milestone-5-plan.md](milestone-5-plan.md) §1; the others wait for a milestone or a decision.
+
+**Reviews and sign-offs**
+- **Visual sign-off of the M4 gallery** (gallery label `m4waveD`): every event strip, the
+  palette steps (85 and 100 look alike at phone size), wells, moods, the workshop, the
+  Architect's views (the map view reads as a cutaway on dense cave levels), Belt Up's belt,
+  radiation and EXIT looks. Closes M4's visual and Belt Up criteria. Separate review, not M5
+  work. (The listening review of every synthesized sound on `?audio=demo` is done: all sounds
+  accepted, the audio criterion is met.)
+- **Belt Up into `DEFAULT_ROTATION`** (`crates/ls-server/src/playlist.rs`): the time trials are
+  met; it waits only for the visual sign-off.
+- **Visual quality track reviews**: exposure, bloom, the AgX look and the per-world grades
+  (tuned by eye); engine, nav-light and lamp strengths; the sealed default world (Enclosure 50)
+  is lit mostly by the headlight flood (a tighter `HEADLIGHT_SPOT` cone is proposed); the start
+  screen, lobby flythrough and ship bay.
+
+**Performance and measurements**
+- **Reference mid-GPU timings** (GTX 1660 / RX 6600 / Apple M1 class, `gallery.mjs --label
+  refgpu-<name>`): nothing measured, every figure in renderer.md is an estimate (the VQ passes,
+  M3's mode pass, M4's ink 0.6-0.9 ms against 0.8, wells 0.3-0.5 against 0.4, event visuals
+  1.0-1.7 against 1.0, the belt pass 0.8-1.8 against 0.8, the Architect's map-view terrain).
+  The maintainer measures on real hardware outside M5; *M5* re-measures the integrated-GPU
+  floor.
+- **Track acceptance not yet shown**: 60 fps at 1080p "high" on the reference GPU in the fight
+  scene (worst frame at most 20 ms over 60 s); "medium" at 60 fps on an Iris Xe class GPU (1080p
+  or 900p with dynamic resolution), with a whole-gallery run on that class
+  (`--power low --quality medium --budget-scale 1.75`); zero validation errors on both Chrome
+  and Edge.
+- **Sunlit cave frames take about 60 ms on the integrated GPU** (dev-guide "Integrated-GPU
+  floor"): needs terrain LOD or cheaper far shading.
+- **Meshing cost**: VQ3a meshing is about 2x per chunk (accepted; every chunk fits the 4 ms
+  budget) and A2's mesher 25-47 % slower again (accepted). `ls_math::det::sqrt` still calls
+  `libm::sqrtf`, about 10 % of meshing and generation time on wasm32; `f32::sqrt` gives the same
+  bits.
+- **Remesh benchmarks per edit source** (*M5*): cave-ins and Architect strokes have no
+  benchmark of their own (strokes measured once at a client remesh p99 of 4.1-5.3 ms per
+  touched chunk); The Squeeze shell and Cat paw have one.
+- **Load-sensitive timing tests**: `crates/ls-game/tests/tectonic_tick.rs` (1.96-2.6 ms on a
+  busy machine against its 2 ms assert) and The Squeeze remesh benchmark are wall-clock (*M5*:
+  CPU-time ticks).
+
+**Soak findings**
+- **Bot process stalls** (*M5*): all bots stall 57-250 ms per think turn at once on a quiet
+  machine, mostly in Architect matches (5 of the 6 starvation warnings of the M4 soak); bots send
+  inputs for a new room only after its first snapshot.
+- **Server-side slow steps**: no per-tick log of terrain edits and events for slow steps (the
+  M3 soak's 77-97 ms duel stall on a quiet sample stays unexplained); why the nearly idle duel
+  room thread is the first to be descheduled under load; bots' inputs arrive late by design of
+  their clock (100-200 late inputs per 5 s window with 8 bots, little margin before the
+  starvation limit); the server's window counters restart at a room swap.
+- **Not covered by any soak yet**: bots over WebTransport, the directory under soak, browser
+  clients.
+
+**Gameplay and behaviour**
+- **Own-death kill-cam** (*M5*, wave A): only the Tired announcer event uses the kill-cam.
+- **The grumpy mood's extra cave-ins** (*M5*): Instability ignores the mood today.
+- **Cat paw model**: the outer claws sit about 5.5 u out, the grooves are `claw_gap` 7 u apart;
+  align the model or the data.
+- **Belt Up and Architect gaps** (outside M5 unless a package owns the file): a heat reset's
+  event end reaches clients only with the next snapshot; joining during start lights resets the
+  heat (also ending an event forced by `--event-schedule`); the lag-compensation overlap refusal
+  runs in every mode; with more than 8 Belt Up players a waiting player without a seat never
+  races (the 8-player cap prevents it today); the Architect's per-player points travel in
+  `meter`, not a results field; mid-round architect promotion only works in round 1's first
+  10 s.
+- **Bots**: the bot architect is weak (rounds of 25-30 s, runners usually escape); bumps
+  between racing bots are rare; the flight from a cave-in warning is only unit-tested.
+- **The Squeeze in the client**: the predictor uses the shell of the newest predicted tick also
+  when it replays older inputs (a misprediction of up to one step at a moving wall); normals and
+  occlusion of chunks next to a moving wall can lag until they are remeshed (positions are
+  exact).
+- **Simulation limits**: carved holes stop a ship that geometrically fits about 0.4 u early at
+  the rim (the edit field is only a bound there); the wreck's hull type is guessed on the client
+  (`WreckTypes`; replicating the ship type in the wreck's state bytes would make it exact).
+- **Ideas not scheduled**: a next-match vote between three options; other modes on belt worlds
+  (Team Brawl in radiation was named a candidate); bumps in other modes and the Paperweight in
+  other rule sets after play-testing; ranked playlists with a live balance list.
+
+**Server and web gaps** (*M5*)
+- M3 security gaps (duel answers and party tags without a token, directory address squatting
+  and fake presence, no backoff for failing next-room builds, a panicked private room keeps its
+  slot, a join racing a closing private room gets no `Reject`); private rooms and duels ignore
+  `--ban` and `--balance-list`; the plain-HTTP directory URL on `https://` pages; no
+  forwarded-for handling in the directory.
+- Web: the party panel's polls never stop after a disconnect; the 7-column server table at
+  phone width; the weapon panel overlaps the hull panel at 360 px; the lobby card is not
+  focused; the race portal hum and the Architect's ink particles keep going on the results
+  screen; the mood badge overlaps the mode bar on phones; iOS audio resumes only after the page
+  is hidden and shown; `ArchitectHud` rebuilds its plate on every change.
+
+**Visual and mesh polish**
+- **Thin rock** (*M5*): a 1.2-2 u blade in `cave-sunbeam` still shows steps (raising
+  `THIN_ROCK_ACROSS` to 1.25 made it worse); bore mouths keep a few folded triangles where the
+  rim crosses a cell; carved holes narrower than about 0.55 u radius (Plasma Repeater pits) are
+  only what the grid samples.
+- **Rendering**: VQ9 sun shafts only appear at Enclosure 37-49; ship shadows reach only 40 u
+  from the camera; the own cockpit frame is neither refracted while cloaked nor exempt from Last
+  Color Standing's monochrome (the meter tint shows on other ships only); explosions are
+  paper-white in ink levels; runner hulls are dark at 20 u in unlit tunnels in the architect's
+  free view; kill-cams draw no event props or particles; retro title cards use Courier (no pixel
+  font).
+- **Effects deviations** (accepted, listed for a revisit): a death throws hull-shard sprites,
+  not the wreck parts; explosion size follows shape and visual scale, not the splash radius;
+  damage smoke does not see repairs.
+- **Start screen**: the lobby flythrough only runs while the mouse is free;
+  `prefers-reduced-motion` stills the logo but not the flight; the backdrop shows about 6 s
+  after load.
+- **Audio**: the announcer pack comes from the share-code hash until the match seed reaches the
+  client; no audio occlusion.
+
+**Tooling**
+- `?event=` does not work in the synthetic gallery scenes; the smoke's `moods` phase rarely
+  frames the props, and the `race` phase checks wire and mode state rather than the race HUD's
+  DOM; `tools/browser-smoke/models.mjs` reported `in-flight: never ready` (unverified since).
+- The module docs of `crates/ls-sim/src/events/mod.rs` still describe the first stub events.

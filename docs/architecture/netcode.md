@@ -212,7 +212,7 @@ room sends `Message::Inventory` reliably to each client whenever its ship's inve
   full one: the first may have been lost). After that every snapshot is a delta. Until M3 a
   full snapshot went out every snapshot interval until the first acknowledgement, so a slow
   round trip or a client busy after a transition cost 2 or more (1.02-1.09 per join or
-  transition in C3's e2e runs on a busy machine; milestone-3-plan.md "Milestone soak"). Sending
+  transition in e2e runs on a busy machine). Sending
   snapshots during level generation made each join cost ~8 full snapshots, starvation reports
   and prediction snaps (M1 issue B; regression test
   `a_join_costs_one_full_snapshot_and_starves_once` in `crates/ls-game/tests/netplay.rs`).
@@ -337,8 +337,8 @@ client's cooldown estimate only for a key-press off or an instant use. Bots use 
 
 ## Protocol 6: moods, The Architect, Belt Up
 
-Added in M4 wave A (`docs/milestone-4-plan.md` §4 "Protocol"); wave B packages add their
-items inside version 6 against this layout. Codecs: `crates/ls-net/src/mode.rs` (mood, race),
+Added in M4 (protocol 5 -> 6, [determinism.md](determinism.md#milestone-4-record)); every M4
+item is inside version 6. Codecs: `crates/ls-net/src/mode.rs` (mood, race),
 `wire.rs` (`ship_ext`, `proj_wire`, `well_state`), `snapshot.rs` (ship trailer), `message.rs`
 (`ArchitectAction`).
 

@@ -124,8 +124,9 @@ projectiles, debris and raycasts treat it like rock.
   a chunk the shell reaches from its padded samples combined with the shell (same surface-nets
   mesher, paint, states and materials; VQP's thin-feature pass is off within
   `ls_worldgen::chunk::EXTRA_THIN_CLEARANCE` = 2.5 u of the shell, where the gaps between wall and rock
-  are about to be crushed). See `docs/milestone-3-plan.md` (B2 as built) for the
-  measured remesh cost.
+  are about to be crushed). The shell's remesh cost is benchmarked by
+  `crates/ls-game/tests/squeeze.rs` (8 seeds; p99 per chunk within `P99_BUDGET`, the client's
+  per-frame chunk budget); remeshes are spread over frames by the client's chunk loader.
 
 ### `TerrainEdit`
 
@@ -187,7 +188,7 @@ pub enum TerrainEdit {
   (slippery), `PAINT_YELLOW` 3 (sticky); other values are stored as plain
   (`paint_color`), and the wire carries 2 bits. Painting over replaces team and colour.
   Paint the Void scoring counts teams only. Ships react to the colour under them through
-  `TerrainQuery::paint_colors_near` (M2 plan: red rebounds at 0.9 restitution, blue has no wall
+  `TerrainQuery::paint_colors_near` (M2 decision: red rebounds at 0.9 restitution, blue has no wall
   friction and keeps the speed, yellow holds ships to 40% of their speed caps; numbers in
   `data/ships/*.ron`, see [arsenal-framework.md](arsenal-framework.md#ship-types)).
 
@@ -387,7 +388,7 @@ Types the generator produces and the simulation and client read (M4, generator v
 
 ## World physics (`ls_sim`, M4)
 
-Package A4 of [milestone-4-plan.md](../milestone-4-plan.md) (§3.3, §3.4, §3.8). Numbers live in
+Rules and the reasons behind them: [moods-and-world.md](moods-and-world.md#world-physics). Numbers live in
 `data/world/*.ron` (embedded, in the data hash). Every system is inert when its input is off
 (no wells, Instability 0, no monochrome, no belt, world +Y up): the state hash then skips its
 state, so pre-M4 replays keep their hashes.

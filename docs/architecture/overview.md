@@ -131,7 +131,10 @@ flowchart LR
    (dirty ones first, then missing ones nearest the camera) and runs surface nets (vertices
    snapped onto the surface, continuous normals, baked ambient occlusion; since M4 A2 the
    vertices of cells with a sharp edge or corner placed on it by dual contouring's QEF, and
-   rock thinner than a cell drawn whole; `crates/ls-worldgen/src/mesh.rs`);
+   rock thinner than a cell drawn whole; `crates/ls-worldgen/src/mesh.rs`. That made meshing
+   25-47 % slower, a cost accepted as the reference: later remesh criteria (The Squeeze's
+   `P99_BUDGET`, the Cat paw, Architect strokes) are read against it and the client's frame
+   budget, and no mesher trim is planned);
    `web/src/game/chunks.ts` spends a per-frame budget (4 ms / 8 chunks in play; a further chunk
    starts only if the running average chunk time still fits) and hands the
    `positions`/`normals`/`indices`/`team` arrays (plus per-vertex surface states, rock

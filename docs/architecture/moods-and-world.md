@@ -20,9 +20,7 @@ built; the exact rules and numbers live next to the code and in these pages:
   and obstacles, lag compensation with `World::preview_movement`;
 - [renderer.md](renderer.md) (ink look, world effects, the event visuals, Belt Up, The
   Architect, forcing events), [audio.md](audio.md) (sounds and the announcer),
-  [server.md](server.md#bots-in-moods-m4-package-c5) (bots in moods, racing bots);
-- [milestone-4-plan.md](../milestone-4-plan.md): the design decisions (§3) and every
-  package's "as built" notes with measurements.
+  [server.md](server.md#bots-in-moods-m4-package-c5) (bots in moods, racing bots).
 
 Player-facing descriptions: [player manual](../../userDocs/player-manual.md#the-level-fights-back),
 [comedy event reference](../../userDocs/reference/events.md) (generated from `data/events/`),
@@ -96,10 +94,14 @@ event's crater scale (Everything is cake).
   wells, a damaged player, a leader, 4 pickups, a boundary face near ships); weight
   `EventDef::weight`, x2 (`mood_bias`) when the event lists the current mood.
 - **Moods**: calm, bored, grumpy, giddy, drifting every 60-90 s. Weights and presentation only
-  (grade tint, motes, ambient drone, the HUD badge; `web/src/game/moodFx.ts`).
+  (grade tint, motes, ambient drone, the HUD badge; `web/src/game/moodFx.ts`): a mood has no
+  direct gameplay effect, and Instability ignores it.
 - **Phases**: announce (3 s: card, announcer line, the event's tell), active (`active_secs`),
-  ending (`ending_secs`, a wind-down: drones fly off, the face sinks), over. Damage from events
-  never credits a killer.
+  ending (`ending_secs`, a wind-down: drones fly off, the face sinks), over. Nothing changes
+  before the announce phase is over, and the announcement names the player a targeted event
+  picked, so every event can be seen coming ("funny, but fair"). Damage from events never
+  credits a killer.
+- **Where it runs**: in every match room and in the offline practice simulation.
 - **Determinism**: every draw comes from `director::mood_rng(match_seed, tick, key)` on
   `RNG_STREAM_MOOD` ("SIM_MOOD"), a fresh generator per draw (contracts.md, RNG streams).
 - **Forced events**: `World::schedule_event(tick, kind)` starts an event at its tick (or after
@@ -143,8 +145,9 @@ the snapshot). Values an event picks at its announce (an axis, an origin, mimick
 route) go into the view's 8 parameter bytes (`events::params`). Lifecycle hooks change the world
 only through commands (`Ctx`) and keep their state in the hashed `EventState`.
 
-The 18 events by family (rules: [milestone-4-plan.md §3.2](../milestone-4-plan.md#32-the-18-events)
-and the packages' as-built notes; numbers: the generated [event reference](../../userDocs/reference/events.md)):
+The 18 events by family (rules and numbers for players: the generated
+[event reference](../../userDocs/reference/events.md); the readings the simulation adds:
+[Event rules as built](#event-rules-as-built)):
 
 - **The level's own jokes** (B1): Bored level, Level hiccups, Gravity coffee break, Wrong genre,
   Big head day, Rubber chickens, Moving day, Everything is cake. Movement effects are predicted;
@@ -174,6 +177,66 @@ from `main.ts`. `Game.eventFx(tick)` (`crates/ls-wasm/src/events.rs`) exposes th
 client needs (well scale, hit scale, chicken flag, the up and Bored level's axis, hiccup ticks,
 the cake origin).
 
+### Event rules as built
+
+What each event's module decides beyond the event reference (numbers in its
+`data/events/<id>.ron`; details in the module docs):
+
+- **Bored level**: the up at the announce and a seeded axis perpendicular to it go into the
+  parameter bytes; the up turns 90 degrees (smoothstep) and stays turned. The active phase
+  outlasts the turn, so the final up is replicated before the event ends. The level's up turns,
+  not the terrain: in zero gravity a turned terrain changes nothing physically and would cost a
+  full remesh.
+- **Level hiccups**: hiccup ticks are a pure function of the match seed and the active start.
+  A ship gets an impulse along the up sized for its dampers and the rise is taken back a
+  moment later, so an idle ship hops about 2 u and stops (collisions as usual); debris the
+  same; projectiles in flight, unstuck mines included, are nudged at once
+  (`Command::NudgeProjectile`, swept: it stops short of rock); stuck mines stay.
+- **Gravity coffee break**: eligible with well sites and Gravity Chaos above 0; the well scale
+  fades to 0 and back over its ramps and switches dynamic wells (Paperweight, Architect) off too.
+- **Wrong genre**: every ship is locked to the plane perpendicular to z through its position;
+  its facing snaps to +x or -x, then stays in the plane (`Facing::InPlane`: pitch turns the ship
+  within the plane, so it turns around by looping; yaw and roll are cancelled). New projectiles
+  are `PLANAR` for their whole flight; a projectile-ship hit moves the ship centre into the
+  projectile's z plane (depth-free hits), splash stays 3D, terrain stays 3D.
+- **Big head day**: lag compensation keeps each history tick's hit scale and plane and tests a
+  rewound target with them.
+- **Moving day**: every pickup except scrap moves to the point a seeded single-cycle
+  permutation (Sattolo) gives its spawn, as an offset (`Command::MovePickup`): the content still
+  belongs to its spawn, so timers, caps and the respawn place are kept.
+- **Everything is cake**: the crater and scavenging scales apply to everything done while the
+  event runs (not to debris made during it); the cake wave starts at the ships' centroid at the
+  announce.
+- **Tax drone, Pizza delivery**: the drones enter at the nearest team spawn cavern at least
+  `min_entry_distance` from their target (the farthest one if none is), so there is a chase, and wait there with the
+  siren during the announcement (the tell); without a network, at the open point nearest the
+  boundary face closest to the target. Anyone may shoot the tax drone; the pizza recipient's own
+  shots pass through its drone, everyone else's can down it (not after the delivery).
+- **Customer survey**: the drone appears when the active phase starts and is posed from the
+  leader's view every tick; its panel has five equal columns, one star on the leader's left.
+  Anyone's destroying shot rates, the leader's own too (those pass the middle column: 3 stars);
+  unanswered is a rating of 0. The rating is an award in the results.
+- **Mimic pickups**: the mimicked weapon and upgrade pickups are picked at the announce (spawn
+  indices in the parameter bytes); a mimic hunts only ships in line of sight; a killed mimic's
+  content moves to where it died and can be taken. Drones and mimics take direct hits only, no
+  splash (as decoys).
+- **Gossip wall**: the face grows on the rock surface nearest the living ships' centroid and
+  reveals every ship, cloaked ones too, only while active.
+- **Duck parade**: the ducks follow one of `MatchSetup::routes` (picked and possibly reversed at
+  the announce), the belt's centre line retrograde, or (test rooms) the line between the two
+  spawns farthest apart; the event ends when the last duck has left the route.
+- **Hat rain**: hats rain during the first part of the event along the up; worn hats stay until
+  death (cosmetic once the event is over); the Hat Baron's ties go to who reached the count
+  first, then the lower player id.
+- **Cat paw**: aims at the densest group of ships near a boundary face; the arc's radius keeps
+  the swipe inside the level; each ship is hit once; grooves are carved only where a claw tip
+  meets the rock's surface band, never near spawns, in the Heist chamber or by an extraction
+  zone.
+- **Disco inferno**: the mirror ball follows the living ships' centroid (lower under a
+  ceiling); its light percent is the prop's state; nothing else in the simulation changes.
+- **Tired announcer**: one `KillCam` cue per kill in the active phase, scheduled back to back;
+  kills beyond a few seconds of queue are narrated only.
+
 ### Adding an event
 
 1. Append an `EventKind` and a `MODULES` entry (never reorder), write
@@ -188,7 +251,10 @@ the cake origin).
    wasm32, and an in-process netplay test in `ls-game` when it moves ships.
 4. Client: a module in `web/src/game/events/` (its look, sounds in `web/src/audio/sounds/`,
    announcer lines in every pack of `web/src/audio/announcer/`), a gallery strip
-   `event-<id>-{a,b,c}`, bot reactions in `crates/ls-bots/src/brain/moods.rs`.
+   `event-<id>-{a,b,c}`, bot reactions in `crates/ls-bots/src/brain/moods.rs`. The look and the
+   sound pass the visual and listening review ([dev-guide.md](../dev-guide.md#visual-gallery-and-gpu-budget));
+   an event whose look is not accepted stays `enabled: false` in its data file until it is fixed,
+   since comedy that looks cheap hurts more than no comedy.
 5. `node tools/gen-weapon-docs.mjs` regenerates the event reference;
    `LS_BLESS_RULES_CATALOG=1 cargo test -p ls-sim --lib rulecode` the rule catalog (event ids
    and the editor's ban boxes).
@@ -207,7 +273,7 @@ The cave, mine and open-sky generator of M1-M3 with all seven sliders active:
 | Slider | Effect (as built) |
 | --- | --- |
 | Enclosure, Density | as before: open sky and islands to caverns to mine shafts; pillars, boulders and floating rock |
-| Verticality | the level box (`BOX_SHAPES`, about the same chunk count): 0-19 320 x 64 x 320 u, 20-39 288 x 96 x 288, 40-59 256 x 128 x 256, 60-79 224 x 160 x 224, 80-100 192 x 224 x 192; chambers stretched 0.5x to 2.2x vertically (and the inverse square root across), mine vertical tunnel chance 0.05-0.6, island and rock tiers from 60 (one 64 u layer below 20), an upper hub layer from 60 (8 hubs, 11 tunnels) |
+| Verticality | the level box (`BOX_SHAPES`, about the same chunk count, so every shape loads alike; the team ends stay at low and high x): 0-19 320 x 64 x 320 u, 20-39 288 x 96 x 288, 40-59 256 x 128 x 256, 60-79 224 x 160 x 224, 80-100 192 x 224 x 192; chambers stretched 0.5x to 2.2x vertically (and the inverse square root across), mine vertical tunnel chance 0.05-0.6, island and rock tiers from 60 (one 64 u layer below 20), an upper hub layer from 60 (8 hubs, 11 tunnels) |
 | Gravity Chaos | `1 + slider / 15` well sites (at most 7; none at 0) from the "GRAVWELL" stream: a rock core (1.5-2.5 u) in a carved hollow (8 u) joined to the terrain with a smooth maximum, in caverns, hubs or open space that reaches the network; at least 30 u apart, 40 u plus a spawn cavern's radius from every spawn cavern, outside the Heist vein (`Generator::gravity_wells`). Measured 6.6-7.0 wells at Gravity Chaos 100 |
 | Palette | render only (the ink look, renderer.md); 80 and above makes a monochrome level (`MatchSetup::monochrome`: pigment) |
 | Absurdity | the director's input (above) |
@@ -257,7 +323,9 @@ Contracts and numbers: [contracts.md "World physics"](contracts.md#world-physics
   in after a 1.5 s `CaveInWarning`: a hollow in the ceiling and 5-9 weak-rock rubble spheres,
   debris with scrap, 20 damage within 3 u; one per 8 s, never near spawns, the Heist chamber or an
   extraction zone, never sealing a ship in (a flood-fill escape check). Rubble regions are weak
-  rock for the simulation's material queries.
+  rock for the simulation's material queries, so two or three rockets clear a blocked tunnel.
+  Tuning target of the threshold (A4's tests hold it): at Instability 30 about 10 Bolt Rocket
+  craters in one spot within 20 s cave it in, at 100 about 4, at 0 never.
 - **Pigment** (`pigment.rs`): on monochrome levels (Palette 80+) and in Last Color Standing,
   pigment pickups from the rule set's `pigment_pickup` (one per 4 players, at least 2, 30 s
   respawn; Last Color Standing 45 s). Taking one pigments the ship for 40 s (+25 % damage, drawn
@@ -267,6 +335,11 @@ Contracts and numbers: [contracts.md "World physics"](contracts.md#world-physics
 - **Radiation** (`radiation.rs`): on belt levels only; hull loss past shields and gadgets by the
   distance to the belt or the cocoon, with a knee (C5's tuning: 0.8 hp/s at the surface, 1.6 at
   4 u out, 2.8 at 6 u, cap 7 at 13 u), times the mode's `radiation_scale`; no kill credit.
+  Why the knee: a linear law could not make skimming just above the belt cost about one death
+  per lap and still punish open flight, and a dive that cost more than the respawn's hull floor
+  (`hull_floor_percent`) trapped a racer dying in it in a loop. With the knee a Tinker skimming a middle lap at cruise
+  dies about once, and the dive at full boost costs about 20 hp, so a racer respawned at its own
+  gate can still finish. The racing bots' time trials are the tuning gate (Belt Up below).
 - **Obstacles** (`obstacle.rs`): kinematic spheres that push ships and absorb shots, from pure
   functions of tick, seed and setup: Duck parade's ducks and the belt's drifting boulders (which
   also hurt on contacts faster than 8 u/s). Server and predictor run the same push.
@@ -274,7 +347,10 @@ Contracts and numbers: [contracts.md "World physics"](contracts.md#world-physics
 ## The Architect
 
 `ModeKind` 6: one architect without a ship against 1-7 runners, `min(players, 3)` rounds of
-4 minutes, the role rotating by join order (modes-and-lobby.md has the rules as built).
+4 minutes, the role rotating by join order (modes-and-lobby.md has the rules as built). It is
+PvP only; the coop variant of the design doc (an architect helping the runners against the
+comedy director) is planned with the coop modes. Every stroke is telegraphed and never encloses
+a ship, so the runners can always react.
 
 - **Strokes**: `ArchitectAction` (protocol 6) carries the stroke kind, centre and radius;
   `Room::step` hands queued actions to `World::architect_action`, which validates role, round,
@@ -315,13 +391,61 @@ for gaps and distances. Racing bots plan lines on a station lattice over the cou
 hull-aware radiation weight (`crates/ls-bots/src/race_line.rs`); their time trials gate the
 radiation tuning.
 
+Decisions behind the rules (numbers in `data/rulesets/belt_up.ron`, `data/world/radiation.ron`
+and `data/world/boulders.ron`):
+
+- **A ring, not a straight belt**: rotation makes every slot identical; a straight belt cannot
+  give 2-8 racers identical lanes (the outer ones touch the boundary) and is over in 20-30 s at
+  the level's size. A match is three heats on the same level; craters of earlier heats stay.
+- **Always 8 slots**: late joiners need a free slot, and the level is built before the final
+  count is known. Fewer racers spread over the slots (contracts.md "Belt Up race"): everyone flies
+  an identical course; with 3, 5, 6 or 7 racers the gaps to the neighbours differ by one wedge.
+- **Fairness is measured on the course**, not on meshes (the 45-degree copies sample the voxel
+  grid at other sub-cell offsets): the belt-only lap lengths of the 8 slots within 1 % (setup
+  sweep) and one recorded line flown from every slot within 1 % (`crates/ls-game/tests/belt_up.rs`).
+- **Gates** reach beyond the belt on both sides over the full height, so the open line counts
+  but nobody cuts through the hot centre. Passed gates are never revoked; flying the wrong way is
+  allowed and warned.
+- **Places**: finishers by finish tick, the rest by progress (gates, the angle into the current
+  sector, after the lap the distance to the exit). Match ties go to more heat wins, then the
+  better place in the last heat, then the lower total time. Kills score nothing; `match_secs`
+  is only a safety cap.
+- **Death** is not elimination (that would end most heats for half the field): the racer
+  respawns after the wreck delay at the last gate passed and is held there (weapons offline, no
+  damage) until the hold ends, with its weapons and ammo and the hull it had at that gate (with
+  a floor), so dying is never a pit stop. Nothing takes damage and radiation is off during start
+  lights and heat results.
+- **Joining**: a player joining during start lights (or into a race nobody runs) races at once
+  and everyone is re-placed; others wait for the next heat with 0 points.
+- **Loadout and pickups**: the loadout has one secondary, since the Skitter has one secondary
+  slot (Magnet Sneeze is a pickup instead); every wedge has the same pickups, the Paint Thrower
+  among them on purpose; the Tectonic Charge is banned (one per map cannot be symmetric).
+- **Boost**: no boost pads; near-miss scrapes refill boost, so the belt line is slow but feeds
+  boost and the open line is fast but burns hull and boost.
+- **Bumps** happen in Belt Up only (other modes keep ships passing through until a play test
+  says otherwise); they are server-authoritative and the predictor corrects them like knockback.
+- **Boulders** are indestructible, push ships, absorb projectiles (ordnance bursts on them
+  without a crater) and hurt on fast contacts.
+- **Instagib** on a belt: radiation still burns the hidden hull (the race HUD shows the dose
+  left), and the instant respawn still holds the racer at the gate.
+- **Comedy**: Tax drone and Customer survey pick the running-order leader (the `leader` hook), so
+  they work as catch-up for the pack; Pizza delivery makes its target choose between standing
+  still and a full hull.
+- **Tuning gate**: the racing bots' time trials on 8 belt seeds (`crates/ls-bots/tests/race_match.rs`
+  `time_trials`, a Tinker bot alone per line) must show on at least 6 seeds that a mixed line
+  (belt plus dashes over the densest stretches) is fastest, the open line without scavenging is
+  not faster than the belt line, and every line finishes inside the heat limit.
+- **Default rotation**: Belt Up joins `ls_server::playlist::DEFAULT_ROTATION` once its looks
+  pass the visual review (the time trials are met); until then it plays in the quick playlist,
+  in hosted rooms and in the e2e and smoke runs.
+
 ## The Paperweight
 
 A special secondary appended to the weapon registry (registry index 27, `WeaponId` 11 by sorted
 id): a lobbed stone that stops on rock or after 1.2 s and is a dynamic gravity well for 6 s
 (range 16 u, peak 30 % of the Tinker's thrust, pulling its thrower too), then fuses the debris it
 gathered into a lump of weak rock (`Command::WeakRock`). It is a pickup in Belt Up and the
-sandbox rule set only. Its well travels as a well entity (kind 18); the stone is its projectile
+sandbox rule set only; other rule sets get it after play-testing. Its well travels as a well entity (kind 18); the stone is its projectile
 (arsenal-framework.md, "The arsenal as built").
 
 ## World workshop
@@ -346,3 +470,19 @@ the Architect's HUD. Smoke phase `workshop` (`tools/browser-smoke/workshop.mjs`)
 | Generator version 4 | `crates/ls-worldgen/tests/golden.rs` (13 worlds incl. every shape, seven wells and two belts), the setup sweep `cargo test -p ls-game --release --lib setup` |
 | Bots | `crates/ls-bots/tests/mood_matches.rs` (Absurdity 100 rotation with every event forced, The Architect), `race_match.rs` (Belt Up, time trials) |
 | End to end | `tools/e2e.mjs --event-schedule` (quick playlist: an Absurdity 100 entry, The Architect, Belt Up); browser smoke phases `moods`, `architect`, `race`, `workshop`, `audio` |
+| Remesh cost of edit sources | `crates/ls-game/tests/cat_paw_remesh.rs` (release), The Squeeze's `crates/ls-game/tests/squeeze.rs`; Architect strokes and cave-ins have no remesh benchmark of their own |
+
+## Known gaps
+
+- The kill-cam after your own death (a setting, on by default in modes with respawns) is not
+  built; kill-cams play only during the Tired announcer.
+- A heat reset ends a running comedy event in the simulation, but clients see the end only with
+  the next snapshot.
+- A player joining during start lights resets the heat (everyone is re-placed), which also ends an event
+  forced by `--event-schedule`.
+- Lag compensation's refusal to displace a target onto another ship runs in every mode, not only
+  where ships bump.
+- With more than 8 Belt Up players a waiting player without a seat would never race; the
+  8-player cap of Belt Up rooms prevents it today.
+- The bot architect rarely stops the runners, and bumps between racing bots are rare (racers are
+  a wedge apart and seldom alongside).

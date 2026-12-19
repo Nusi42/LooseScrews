@@ -3,8 +3,9 @@
 The framework that lets every weapon, gadget and ship type of the design doc live in its own
 file, so they can be filled in parallel without touching shared code. It is part of
 `ls-sim` (deterministic: follow [determinism.md](determinism.md)), plus the generic replication
-in `ls-net` and its glue in `ls-game`. The M2 scope and design decisions are in
-[milestone-2-plan.md](../milestone-2-plan.md); step-by-step checklists for adding a weapon,
+in `ls-net` and its glue in `ls-game`. The game rules of every weapon, gadget and ship type are
+in the [design doc](../design/game-design-doc.md); the decisions for what it leaves open are in
+[the arsenal as built](#the-arsenal-as-built); step-by-step checklists for adding a weapon,
 gadget or rule set (with a worked example and the tests that need updating) are in
 [dev-guide.md](../dev-guide.md#8-adding-a-weapon).
 
@@ -244,7 +245,9 @@ laser, damage multiplier, hull, secondary slots, hitbox radius and turn rate fol
 doc (`tuning::tests::ship_types_match_design_doc`). The Tug has `can_pass_scrap`: holding
 scavenge next to a teammate passes `scrap_pass_rate` scrap per second (hull first).
 
-Paint Thrower colours (M2 plan) act in the flight model (`ls_sim::ship`), for every ship on
+Paint always claims the cell for the shooter's team (Paint the Void scoring ignores the effect
+colour); the V key picks the effect colour stored with it, and painting over a cell replaces
+both team and colour. Paint Thrower colours act in the flight model (`ls_sim::ship`), for every ship on
 every peer (client prediction included, it runs the same code): the terrain reports the paint
 colours under the ship (`TerrainQuery::paint_colors_near`). Red paint: a wall hit rebounds
 at `paint_bounce_restitution` (0.9) instead of `restitution`. Blue paint: no damping while
@@ -388,8 +391,10 @@ Numbers are in each weapon's data file; the module file's docs list the paramete
 Crater sizes in the design doc are diameters (`crater_radius` is half). Cone parameters are
 named for what they hold: `cone_deg` is a full apex angle (Seeker: 30 = 15 degrees either
 side), `*_half_deg` / `lock_half_angle_deg` are half angles (Leech Arc, Magnet Sneeze).
-Damage is balanced for a 3-8 s time to kill on a 100-hull Tinker at point blank (M2 plan);
-the Scrap Laser at level 6 (14 per 0.25 s, 1.75 s) is above that band by the plan's numbers.
+Damage is balanced for a 3-8 s time to kill on a 100-hull Tinker at point blank (decision for
+the numbers the design doc leaves open; the Tinker's 100 hull is the damage scale); the Scrap
+Laser at level 6 (14 per 0.25 s, 1.75 s) is above that band on purpose: it takes five upgrade
+pickups. Only the Leech Arc is instant; every other weapon is a projectile (the speed model).
 
 | Weapon | Bonus / mechanics | Malus | Lasting effect |
 | --- | --- | --- | --- |

@@ -226,7 +226,7 @@ Commands and details: [dev-guide.md](dev-guide.md#4-tests) and [architecture/det
 | M1 Vertical slice | Done | See sections 1–5 |
 | M2 Arsenal and physics | Done | All weapons from the design doc, Tectonic Charge, debris physics, surface states, ship types, gadgets (Shield, Cloak, Decoy), rule set editor ([arsenal-framework.md](architecture/arsenal-framework.md)) |
 | M3 Modes and lobby | Done with exceptions (soak tick p99 on a quiet machine, private rooms' tick budget under load, the Tectonic collapse tick; all later closed or listed under [open items](#open-items)) | Team Brawl, The Squeeze, Instagib, Heist, Hot Reactor, Last Color Standing, duels; lobby in `ls-server` with match rotation, optional directory service for the server list, invites, party codes ([modes-and-lobby.md](architecture/modes-and-lobby.md)) |
-| M4 The level has moods | Done with exceptions (review sign-off of the gallery and Belt Up looks pending; thin-rock steps and the cave-in remesh budget partly met; soak: bot-process stalls caused 6 server input-starvation warnings, tick p99 met outside load bursts; see [open items](#open-items)) | Comedy director with moods and all 18 events, remaining sliders (verticality, gravity chaos, palette, instability), monochrome levels and pigment, The Architect, the asteroid belt and the racing mode Belt Up, the Paperweight, world workshop, audio foundation ([moods-and-world.md](architecture/moods-and-world.md)); carried over: Tectonic collapse tick, dual contouring in play; M3 leftovers: thin-rock jaggies, bore-rim folds, reference mid-GPU timings, teams 3/4 spawn zones, quiet-machine soak (status below) |
+| M4 The level has moods | Done with exceptions (visual sign-off of the gallery and Belt Up looks and the listening review passed on 2026-12-19; thin-rock steps accepted as an exception; the cave-in remesh budget partly met; soak: bot-process stalls caused 6 server input-starvation warnings, tick p99 met outside load bursts; see [open items](#open-items)) | Comedy director with moods and all 18 events, remaining sliders (verticality, gravity chaos, palette, instability), monochrome levels and pigment, The Architect, the asteroid belt and the racing mode Belt Up, the Paperweight, world workshop, audio foundation ([moods-and-world.md](architecture/moods-and-world.md)); carried over: Tectonic collapse tick, dual contouring in play; M3 leftovers: thin-rock jaggies, bore-rim folds, reference mid-GPU timings, teams 3/4 spawn zones, quiet-machine soak (status below) |
 | M5 Platforms and ops | Next: plan decided, starts after the code-quality audit's fix wave — [milestone-5-plan.md](milestone-5-plan.md) (decisions in §8) | Tauri app for Windows with UDP (QUIC datagrams), regional deployment artifacts with Nomad and a local multi-region simulation (no real cloud deployment in M5), bandwidth optimization; dropped: the WebRTC and WebGL2 fallbacks (WebGPU only); carried over: every M5 item below, the M3 security gaps, the M4 exceptions, the own-death kill-cam and the grumpy mood's cave-ins |
 | M6 Coop and business | Planned | Deep Dig, Tethered, Escort the Intern; cosmetics store, creator economy |
 
@@ -304,8 +304,8 @@ M3 leftovers taken into M4:
   1 in 100 (was 1 in 50).
 - **Thin-rock jaggies.** **Partly closed in M4 A2:** blades of 0.4 and 0.6 u are drawn whole
   (no holes, faces within 0.001 u; `thin_rock_blades_are_drawn_whole`), but the `cave-sunbeam`
-  left-edge jaggies sit on 0.85-0.9 u shells and are unchanged; open for
-  review in M4 D5 (accept, or a wider thin-rock threshold with its mesh cost).
+  left-edge jaggies sit on 0.85-0.9 u shells and are unchanged. **Decision (2026-12-19):** accepted
+  for now; revisited after the remesh performance work, if it frees mesh time.
 - **Quiet-machine soak.** **Closed:** the M3 soak re-run on a quiet machine met tick p99 < 4 ms per room and the 12:04 stall did not
   recur; its cause stays unattributed (no per-tick log of slow steps exists yet). The M4 soak
   (wave D's D4) met tick p99 < 4 ms per room outside load bursts again; its open
@@ -320,7 +320,7 @@ Open at the end of M4's wave C, not built in M4 (first item of M4's cut order):
 - **Kill-cam after your own death**: the kill-cam window exists for the
   Tired announcer event only (`web/src/game/killcam.ts`); the setting "after your own death in
   modes with respawns" was the first item of the cut order. Moves to M5 (client work, no
-  protocol change).
+  protocol change); the cut was confirmed on 2026-12-19.
 
 **M5 Platforms and ops** (all taken into [milestone-5-plan.md](milestone-5-plan.md) §1, decided)
 - **Bandwidth worst case (accepted for now).** Busy 32-ship fights average within
@@ -359,18 +359,16 @@ in one list. The decisions and rules of those milestones live in the standing do
 [milestone-5-plan.md](milestone-5-plan.md) §1; the others wait for a milestone or a decision.
 
 **Reviews and sign-offs**
-- **Visual sign-off of the M4 gallery** (gallery label `m4waveD`): every event strip, the
-  palette steps (85 and 100 look alike at phone size), wells, moods, the workshop, the
-  Architect's views (the map view reads as a cutaway on dense cave levels), Belt Up's belt,
-  radiation and EXIT looks. Closes M4's visual and Belt Up criteria. Separate review, not M5
-  work. (The listening review of every synthesized sound on `?audio=demo` is done: all sounds
-  accepted, the audio criterion is met.)
+- Done on 2026-12-19: the visual sign-off of all 173 M4 gallery scenes (event strips, palette
+  steps, wells, moods, the workshop, the Architect's views, Belt Up's belt, radiation and EXIT
+  looks, the start screen, lobby and ship bay; exposure, bloom, the AgX look and grades; the
+  team-tinted cockpit hull frame), which closes M4's visual and Belt Up criteria, and the
+  listening review of every synthesized sound, which closes the audio criterion.
 - **Belt Up into `DEFAULT_ROTATION`** (`crates/ls-server/src/playlist.rs`): the time trials are
   met; it waits only for the visual sign-off.
-- **Visual quality track reviews**: exposure, bloom, the AgX look and the per-world grades
-  (tuned by eye); engine, nav-light and lamp strengths; the sealed default world (Enclosure 50)
-  is lit mostly by the headlight flood (a tighter `HEADLIGHT_SPOT` cone is proposed); the start
-  screen, lobby flythrough and ship bay.
+- **Headlight cone**: the sealed default world (Enclosure 50) is lit mostly by the headlight
+  flood. **Decision (2026-12-19):** try a tighter `HEADLIGHT_SPOT` cone; the maintainer picks
+  from a before/after gallery pair.
 
 **Performance and measurements**
 - **Reference mid-GPU timings** (GTX 1660 / RX 6600 / Apple M1 class, `gallery.mjs --label
@@ -447,7 +445,7 @@ in one list. The decisions and rules of those milestones live in the standing do
   is hidden and shown; `ArchitectHud` rebuilds its plate on every change.
 
 **Visual and mesh polish**
-- **Thin rock** (*M5*): a 1.2-2 u blade in `cave-sunbeam` still shows steps (raising
+- **Thin rock** (*M5*; accepted for now on 2026-12-19): a 1.2-2 u blade in `cave-sunbeam` still shows steps (raising
   `THIN_ROCK_ACROSS` to 1.25 made it worse); bore mouths keep a few folded triangles where the
   rim crosses a cell; carved holes narrower than about 0.55 u radius (Plasma Repeater pits) are
   only what the grid samples.

@@ -115,7 +115,7 @@ export interface LightView {
 }
 
 /** Headlight spot: cone half-angles (deg), light outside the cone, gain inside, distance falloff k. */
-export const HEADLIGHT_SPOT = { inner: 14, outer: 40, outside: 0.3, gain: 1.35, falloff: 0.0025 } as const;
+export const HEADLIGHT_SPOT = { inner: 9, outer: 26, outside: 0.2, gain: 1.35, falloff: 0.0025 } as const;
 
 /**
  * Packs selected lights into the shading layout (`data`, LIGHT_FLOATS each:

@@ -152,8 +152,11 @@ Hot rock: `LightSystem.setChunk` gathers the vertices of each chunk with a glowi
 state (hot, charged, glow) into 6 u cells and puts one light at each cell's centroid, 0.6 u off
 the rock, brighter for bigger patches; hot rock breathes, charged rock crackles (`hotSpotAt`).
 
-Headlight: a soft spot along the view (`HEADLIGHT_SPOT`: full inside 14 degrees, fading to 30 %
-at 40 degrees, distance falloff `1 / (1 + 0.0025 d^2)`), strength `RenderSettings.headlight`.
+Headlight: a soft spot along the view (`HEADLIGHT_SPOT`: full inside 9 degrees, fading to 20 %
+at 26 degrees, distance falloff `1 / (1 + 0.0025 d^2)`), strength `RenderSettings.headlight`.
+The tighter cone is a proposal under review (before/after gallery `headlight-before`,
+`headlight-after`): the previous cone (full inside 14 degrees, 30 % at 40 degrees) flooded close
+cave walls in sealed worlds, so shots and explosions read less. The centre gain is unchanged.
 
 Cost (gallery, high-end desktop GPU, 1920x1080, high): 12 lights (`light-volley`) +0.01-0.02 ms; 64 lights
 in one cave tunnel (`light-storm`, most froxels hold 15-30 lights) about +0.07 ms (terrain

@@ -1,8 +1,8 @@
 ---
 name: loose-screws-design-doc
-description: The living design doc for Loose Screws and how it relates to the repo copy
+description: The Loose Screws design doc lives in the repo; it is the source of truth for game rules
 metadata:
   type: reference
 ---
-The living game design doc is a published, commentable page (not linked in the repo). The maintainer answers design questions in its comments. The repo copy is `docs/design/game-design-doc.md`; re-export it after significant changes.
-**How to apply:** check the living doc's comments for new decisions before design-sensitive work; keep the repo copy in sync. Related: [[orchestration-preferences]].
+The game design doc is `docs/design/game-design-doc.md`: the design doc itself and the source of truth for game rules (the former published page no longer exists, decision 2026-12). Design decisions are written there, in the same change as the code or data they affect.
+**How to apply:** read it before design-sensitive work; record new design decisions in it, not in plans. Related: [[orchestration-preferences]].

@@ -2,7 +2,7 @@
 - [Public repository content](public-repo-content.md) — commit only what a cloner needs; personal setup only in untracked local files; tell every builder
 - [Repo docs and notes layout](repo-docs-and-memory-layout.md) — docs/ vs userDocs/, keep CLAUDE.md current, notes live in .claude/memory/
 - [Orchestration preferences](orchestration-preferences.md) — parallel agents in waves, commit per wave
-- [Loose Screws design doc](loose-screws-design-doc.md) — the living design doc and its repo export
+- [Loose Screws design doc](loose-screws-design-doc.md) — docs/design/game-design-doc.md is the design doc (source of truth)
 - [Review pages](review-pages.md) — commentable HTML pages instead of local md; screenshots after each milestone and wave
 - [First impression visuals](first-impression-visuals.md) — visual quality bar: modern look, rich effects, correct FOV and scale
 - [Disk hygiene](disk-hygiene.md) — packages build into target/pkg; clean win2+ target/ after each green wave

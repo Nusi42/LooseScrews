@@ -192,7 +192,10 @@ function textViews(buf) {
   const views = [{ encoding: "utf-8", text: utf8, offset: (i) => Buffer.byteLength(utf8.slice(0, i)), length: (m) => Buffer.byteLength(m) }];
   for (const align of [0, 1]) {
     if (buf.length - align < 2) continue;
-    views.push({ encoding: "utf-16le", text: buf.subarray(align).toString("utf16le"), offset: (i) => 2 * i + align, length: (m) => 2 * m.length });
+    // Whole code units only: a trailing odd byte forms no character, and decoding an odd-length
+    // buffer crashes some Node versions (heap corruption on Windows).
+    const units = buf.subarray(align, align + ((buf.length - align) & ~1));
+    views.push({ encoding: "utf-16le", text: units.toString("utf16le"), offset: (i) => 2 * i + align, length: (m) => 2 * m.length });
   }
   return views;
 }

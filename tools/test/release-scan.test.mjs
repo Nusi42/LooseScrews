@@ -122,6 +122,11 @@ test("private patterns match in UTF-16LE at an even and an odd byte offset", () 
   }
 });
 
+test("buffers of any length scan without decoding a partial UTF-16 code unit", () => {
+  const text = Buffer.alloc(2048, "ab");
+  for (let n = 1; n <= text.length; n++) assert.deepEqual(scanBuffer(text.subarray(0, n), needles), []);
+});
+
 test("a private pattern inside a zip is found; the report names the pattern's file and line, not the text", () => {
   const archive = zip([{ name: "notes.txt", data: Buffer.from("thanks, Quillfeather") }]);
   const found = scanBuffer(archive, needles);

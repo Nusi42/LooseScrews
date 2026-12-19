@@ -363,10 +363,8 @@ in one list. The decisions and rules of those milestones live in the standing do
   steps, wells, moods, the workshop, the Architect's views, Belt Up's belt, radiation and EXIT
   looks, the start screen, lobby and ship bay; exposure, bloom, the AgX look and grades; the
   team-tinted cockpit hull frame), which closes M4's visual and Belt Up criteria, and the
-  listening review of every synthesized sound, which closes the audio criterion.
-- **Headlight cone**: the sealed default world (Enclosure 50) is lit mostly by the headlight
-  flood. **Decision (2026-12-19):** try a tighter `HEADLIGHT_SPOT` cone; the maintainer picks
-  from a before/after gallery pair.
+  listening review of every synthesized sound, which closes the audio criterion; and the tighter
+  headlight cone for sealed worlds (`HEADLIGHT_SPOT`, chosen from a before/after gallery pair).
 
 **Performance and measurements**
 - **Reference mid-GPU timings** (GTX 1660 / RX 6600 / Apple M1 class, `gallery.mjs --label

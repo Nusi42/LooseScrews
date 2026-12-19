@@ -154,7 +154,7 @@ the rock, brighter for bigger patches; hot rock breathes, charged rock crackles 
 
 Headlight: a soft spot along the view (`HEADLIGHT_SPOT`: full inside 9 degrees, fading to 20 %
 at 26 degrees, distance falloff `1 / (1 + 0.0025 d^2)`), strength `RenderSettings.headlight`.
-The tighter cone is a proposal under review (before/after gallery `headlight-before`,
+The tighter cone was chosen in review (before/after gallery `headlight-before`,
 `headlight-after`): the previous cone (full inside 14 degrees, 30 % at 40 degrees) flooded close
 cave walls in sealed worlds, so shots and explosions read less. The centre gain is unchanged.
 

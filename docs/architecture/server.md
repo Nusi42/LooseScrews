@@ -102,8 +102,9 @@ Endpoints on the `--bind` address (TCP) and the `--wt-bind` address (UDP, same p
   order whose player range fits, else the first `team_brawl` entry (2 teams from 4 players,
   free-for-all below), else the next entry. Without `--playlist`: `--ruleset` plays that rule
   set on every match (one entry, one world), neither flag plays the default rotation (Team
-  Brawl, The Squeeze, Paint the Void, Hot Reactor, Heist, Last Color Standing: the built-in
-  rule sets that exist; random worlds, or `--code`'s world). A Heist entry with teams plays
+  Brawl, The Squeeze, Paint the Void, Hot Reactor, Heist, Last Color Standing, The Architect,
+  Belt Up: `DEFAULT_ROTATION`, the built-in rule sets that exist; random worlds, Belt Up on
+  random belts, or `--code`'s world). A Heist entry with teams plays
   free-for-all (`teams: 0`) when it is planned for 1-3 players (`sim::heist_variant`, plan
   §3.2; with 0 players, i.e. nobody connected yet, it keeps its teams).
 - **Swaps**: the next room is built on an `ls-build` worker thread (`Room::new`, 0.6-1.6 s in

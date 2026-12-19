@@ -378,18 +378,21 @@ export function writeQuickPlaylist(dir, matchSecs, players = 0) {
 
 /** The server's default rotation (`DEFAULT_ROTATION` in ls-server's playlist.rs). */
 function defaultPlaylist(count) {
+  // [id, min players, max players]
   const ids = [
-    ["team_brawl", 4],
-    ["squeeze", 2],
-    ["paint_the_void", 1],
-    ["hot_reactor", 2],
-    ["heist", 2],
-    ["last_color_standing", 2],
+    ["team_brawl", 4, 32],
+    ["squeeze", 2, 32],
+    ["paint_the_void", 1, 32],
+    ["hot_reactor", 2, 32],
+    ["heist", 2, 32],
+    ["last_color_standing", 2, 32],
+    ["the_architect", 2, 8],
+    ["belt_up", 2, 8],
   ];
   return {
     file: null,
     entries: ids
-      .filter(([, min]) => count >= min)
+      .filter(([, min, max]) => count >= min && count <= max)
       .map(([id]) => ({
         // The server logs the built-in id; The Squeeze's is `the_squeeze` or `squeeze`.
         source: id === "squeeze" ? "the_squeeze|squeeze" : id,

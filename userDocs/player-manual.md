@@ -50,13 +50,12 @@ like, with no fixed "up". The level is part of the fight: weapons blast craters,
 channels, scorch and charge the rock, knock debris loose and even grow new rock, and all of it
 stays for the rest of the match. And the level has moods of its own: now and then it plays a
 joke on everyone (a cat paw through the wall, a duck parade, a tax drone after the leader).
-Servers rotate through seven modes: paint the level in your team's
+Servers rotate through eight modes: paint the level in your team's
 colour (**Paint the Void**), team deathmatch (**Team Brawl**), survive the closing walls (**The
 Squeeze**), dig out and steal the core (**Heist**), pass on a bomb (**Hot Reactor**), keep
-your colour in a black-and-white world (**Last Color Standing**) or race for the exit while one
-pilot reshapes the level against you (**The Architect**), plus one-hit-kill **Instagib**
-matches and one-on-one **duels**. Hosts can also run **Belt Up**, a race around an asteroid
-belt.
+your colour in a black-and-white world (**Last Color Standing**), race for the exit while one
+pilot reshapes the level against you (**The Architect**) or race each other around an asteroid
+belt (**Belt Up**), plus one-hit-kill **Instagib** matches and one-on-one **duels**.
 
 Every world comes from a **share code**, a short text such as
 `LS0G-C4GD-KYZH-1HJ5-BC58-T2XM-57NT`. The same code always builds the same world.

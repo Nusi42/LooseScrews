@@ -435,9 +435,10 @@ and `data/world/boulders.ron`):
   `time_trials`, a Tinker bot alone per line) must show on at least 6 seeds that a mixed line
   (belt plus dashes over the densest stretches) is fastest, the open line without scavenging is
   not faster than the belt line, and every line finishes inside the heat limit.
-- **Default rotation**: Belt Up joins `ls_server::playlist::DEFAULT_ROTATION` once its looks
-  pass the visual review (the time trials are met); until then it plays in the quick playlist,
-  in hosted rooms and in the e2e and smoke runs.
+- **Default rotation**: Belt Up is the last entry of `ls_server::playlist::DEFAULT_ROTATION`
+  (2-8 players, a random belt per match), since its time trials are met and its looks passed
+  the M4 visual sign-off; it also plays in the quick playlist, in hosted rooms and in the e2e
+  and smoke runs.
 
 ## The Paperweight
 

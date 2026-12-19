@@ -157,9 +157,10 @@ move with everyone else. The old room is dropped on an `ls-drop` thread.
 the first `team_brawl` entry (2 teams from 4 players, free-for-all below), else the next
 entry. Without `--playlist`: `--ruleset` is a one-entry playlist on one world; neither plays
 `DEFAULT_ROTATION` (Team Brawl from 4 players, then The Squeeze, Paint the Void, Hot Reactor,
-Heist, Last Color Standing, The Architect (2-8 players, `default_max_players`) on random worlds,
-or on `--code`'s world; Belt Up joins it once its looks pass the visual review, see
-[moods-and-world.md](moods-and-world.md#belt-up)). A team Heist planned for
+Heist, Last Color Standing, The Architect (2-8 players, `default_max_players`), Belt Up (2-8
+players, on a random belt, or on `--code`'s world as a belt; see
+[moods-and-world.md](moods-and-world.md#belt-up)) on random worlds, or on `--code`'s world).
+A team Heist planned for
 1-3 players plays free-for-all (`sim::heist_variant`). There is no next-match vote: the
 rotation order decides (a vote between three options is an open idea, see the
 [open items](../implementation-plan.md#open-items)). Hosting view of all this:

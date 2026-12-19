@@ -57,7 +57,7 @@ use crate::server::{random_seed, ServerError};
 /// §3.1), each with the alternative file names it may land under, and its
 /// minimum player count. Ids without an embedded rule set yet are left out,
 /// so the default playlist grows as the mode rule sets land.
-pub const DEFAULT_ROTATION: [(&[&str], u8); 7] = [
+pub const DEFAULT_ROTATION: [(&[&str], u8); 8] = [
     (&["team_brawl"], 4),
     (&["the_squeeze", "squeeze"], 2),
     (&["paint_the_void"], 1),
@@ -67,14 +67,18 @@ pub const DEFAULT_ROTATION: [(&[&str], u8); 7] = [
     // M4: one architect against 1-7 runners (2-8 players, see
     // `default_max_players`).
     (&["the_architect"], 2),
+    // M4: a race of 2-8 ships on a random asteroid belt (see
+    // `default_max_players` and `PlaylistEntry::for_mode`).
+    (&["belt_up"], 2),
 ];
 
 /// Largest player count of a default rotation entry: The Architect is
-/// played by 2-8 (`docs/architecture/modes-and-lobby.md` "The modes as built"), the others by up to
-/// [`MAX_ENTRY_PLAYERS`].
+/// played by 2-8 (`docs/architecture/modes-and-lobby.md` "The modes as built"), Belt Up by up to
+/// [`BELT_UP_MAX_PLAYERS`], the others by up to [`MAX_ENTRY_PLAYERS`].
 pub fn default_max_players(id: &str) -> u8 {
     match id {
         "the_architect" => 8,
+        "belt_up" => BELT_UP_MAX_PLAYERS,
         _ => MAX_ENTRY_PLAYERS,
     }
 }
@@ -387,7 +391,8 @@ impl Playlist {
 
     /// The default rotation ([`DEFAULT_ROTATION`], built-in rule sets that
     /// exist) on random worlds, or on `world` if given; `bans` and
-    /// `balance_list` apply to every entry.
+    /// `balance_list` apply to every entry. Belt Up races on random belts
+    /// (or on `world` as a belt; see the module docs).
     pub fn default_rotation(
         world: Option<ShareCode>,
         bans: &[String],
@@ -403,17 +408,20 @@ impl Playlist {
             else {
                 continue;
             };
-            entries.push(PlaylistEntry {
-                source: id.to_string(),
-                rules: ServerRules::new(
-                    Some(id),
-                    bans.to_vec(),
-                    balance_list.map(Path::to_path_buf),
-                )?,
-                world: world.clone(),
-                min_players: min,
-                max_players: default_max_players(id),
-            });
+            entries.push(
+                PlaylistEntry {
+                    source: id.to_string(),
+                    rules: ServerRules::new(
+                        Some(id),
+                        bans.to_vec(),
+                        balance_list.map(Path::to_path_buf),
+                    )?,
+                    world: world.clone(),
+                    min_players: min,
+                    max_players: default_max_players(id),
+                }
+                .for_mode(),
+            );
         }
         Playlist::new(entries)
     }
@@ -788,6 +796,17 @@ mod tests {
             .collect();
         assert_eq!(ids, expected);
         assert!(ids.contains(&"paint_the_void"));
+        // The Architect and Belt Up close the rotation (2-8 players), Belt Up
+        // on random belts; the other entries keep classic random worlds.
+        assert_eq!(&ids[ids.len() - 2..], ["the_architect", "belt_up"]);
+        let range = |e: &PlaylistEntry| (e.min_players, e.max_players);
+        let e = p.entries();
+        assert_eq!(range(&e[e.len() - 2]), (2, 8));
+        assert_eq!(range(&e[e.len() - 1]), (2, BELT_UP_MAX_PLAYERS));
+        assert_eq!(e[e.len() - 1].world, WorldChoice::random_belt());
+        assert!(e[..e.len() - 1]
+            .iter()
+            .all(|e| e.world == WorldChoice::random()));
         let fixed = ShareCode::new(3, Sliders::default());
         let p = Playlist::default_rotation(Some(fixed), &[], None).unwrap();
         assert!(p

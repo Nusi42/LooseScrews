@@ -44,7 +44,7 @@ and parties. It:
   WebTransport when it can and falls back to WebSocket.
 - enforces its rule set: banned weapons, gadgets and ship types never spawn and can't be used
 - runs a lobby between matches: warm-up flying with weapons off, a countdown, the match, its
-  result; then the next match of the rotation (by default every mode but Belt Up in turn), with
+  result; then the next match of the rotation (by default every mode in turn), with
   players staying connected
 - runs the level's comedy director: events, moods, gravity wells, cave-ins and pigment act on
   the server and every player sees the same
@@ -102,7 +102,7 @@ cargo run --release -p ls-server
 ```
 
 or run the built program directly (`target/release/ls-server`, on Windows
-`target\release\ls-server.exe`). The server starts the default rotation of seven modes on
+`target\release\ls-server.exe`). The server starts the default rotation of eight modes on
 random worlds, beginning with a warm-up for Team Brawl, and prints (shortened):
 
 ```
@@ -262,8 +262,8 @@ Standing, The Architect, Belt Up and Paint the Void each have their own. The rul
 the comedy events (`absurdity`) and can ban single events. You can give the server its rules
 these ways:
 
-1. **Nothing:** the default rotation of seven modes' built-in rule sets (every mode except Belt
-   Up; see [Playlists](#playlists)).
+1. **Nothing:** the default rotation of eight modes' built-in rule sets (every mode; see
+   [Playlists](#playlists)).
 2. **A built-in rule set by id:** `--ruleset team_brawl`, played in every match.
 3. **A rule set code** made in the [rule set editor](#rule-set-codes-the-editor-and-invite-links):
    `--ruleset LRAW-740M-8S00-01JD-4`. Nothing to copy around.
@@ -869,8 +869,9 @@ playlist.
 
 Without `--playlist` and `--ruleset`, the server rotates through the default playlist: Team
 Brawl (4 players or more), The Squeeze (2 or more), Paint the Void (1 or more), Hot Reactor,
-Heist and Last Color Standing (2 or more each) and The Architect (2 to 8 players), each on a new
-random world (or on `--code`'s world). `--ruleset` plays one rule set on one world in every match.
+Heist and Last Color Standing (2 or more each), The Architect (2 to 8 players) and Belt Up (2 to
+8 players, on a new random asteroid belt), each on a new random world (or on `--code`'s world,
+played as a belt for Belt Up). `--ruleset` plays one rule set on one world in every match.
 A team Heist with fewer than 4 players plays its free-for-all variant (every extraction zone
 counts for everyone).
 

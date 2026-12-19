@@ -1,5 +1,4 @@
-//! Radiation on asteroid belt levels (M4 Belt Up; `docs/milestone-4-plan.md`
-//! §3.8 "Radiation").
+//! Radiation on asteroid belt levels (M4 Belt Up; `docs/architecture/contracts.md` "Radiation").
 //!
 //! Active on every level with a belt (`MatchSetup::belt`), never on classic
 //! levels. The dose rate at a point follows the signed distance `d` to the

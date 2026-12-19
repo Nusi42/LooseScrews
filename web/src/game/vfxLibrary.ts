@@ -1,4 +1,4 @@
-// The effect library (visual-quality-plan.md VQ5): what each effect spawns
+// The effect library (docs/architecture/renderer.md "Effect library (VQ5)"): what each effect spawns
 // into the particle system. Pure functions over a `VfxSink` (the renderer's
 // ParticleSystem, or a recorder in tests) and an RNG, so every effect is
 // testable in Node and repeatable in the gallery (seeded RNG).

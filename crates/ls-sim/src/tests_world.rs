@@ -1,7 +1,7 @@
 //! World physics scenario tests (M4 package A4): gravity wells (static and
 //! dynamic, the 40 % clamp, who is pulled), the level's up, Instability
 //! (crater scale, strain, cave-ins), pigment and radiation.
-//! `docs/milestone-4-plan.md` §3.3, §3.4, §3.8 and the wave A acceptance.
+//! `docs/architecture/moods-and-world.md` "World physics" and the wave A acceptance.
 
 use ls_math::terrain::{BoxRoomTerrain, TerrainEdit, TerrainQuery, MATERIAL_WEAK};
 use ls_math::{det, Pcg32, Quat, Vec3};

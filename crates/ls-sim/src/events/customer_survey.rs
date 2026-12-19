@@ -1,4 +1,4 @@
-//! Customer survey (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Customer survey (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! When the active phase starts a drone parks 2.5 u in front of the
 //! leader's view and follows its orientation (it is placed every tick from

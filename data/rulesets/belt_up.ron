@@ -1,4 +1,4 @@
-// Default rule set for Belt Up (M4 plan section 3.8): a race of 2-8 ships around an asteroid
+// Default rule set for Belt Up (docs/architecture/moods-and-world.md "Belt Up"): a race of 2-8 ships around an asteroid
 // belt. Schema: `ls_sim::RuleSet` (rule set v2). Weapons and gadgets not listed are Banned.
 // Mode rules (`ls_sim::modes::belt_up`): 3 heats on the same belt level; each heat is 3 s of
 // start lights, one lap through the 8 gates in order and a dive to the EXIT at the centre,

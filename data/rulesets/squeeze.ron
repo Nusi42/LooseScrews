@@ -1,6 +1,6 @@
 // Default rule set for The Squeeze: free-for-all, one life, the walls close in.
 // Schema: `ls_sim::RuleSet` (rule set v2). Weapons and gadgets not listed are Banned.
-// docs/milestone-3-plan.md 3.2: 5 phases, the first warning 60 s after the start, each
+// Mode rules (crates/ls-sim/src/modes/the_squeeze.rs): 5 phases, the first warning 60 s after the start, each
 // phase warns 20 s and closes over 30 s; the safe radius shrinks to 60/45/30/18/8 % of the
 // level radius; crushing 25 hull/s (ignores shields); closing walls shed 3 scrap debris
 // pieces per phase per 100 u^2 of closed opening. Loadout and pickups as Paint the Void

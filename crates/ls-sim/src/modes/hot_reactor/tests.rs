@@ -1,5 +1,5 @@
 //! Hot Reactor scenario tests: one per core rule of
-//! `docs/milestone-3-plan.md` §3.2 (reactor appears, passing by hit and by
+//! this module's rules (reactor appears, passing by hit and by
 //! ramming, pass immunity, fuse and proximity speed-up, detonation blast and
 //! lives, elimination and the winner, gap decisions), the default rule set,
 //! and a 60 s replay with a golden hash (native and wasm32).

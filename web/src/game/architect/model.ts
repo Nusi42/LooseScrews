@@ -1,4 +1,4 @@
-// The Architect on the client (M4 C4, milestone-4-plan.md §3.5): the eight
+// The Architect on the client (M4 C4, `docs/architecture/renderer.md` "The Architect (M4 C4)"): the eight
 // strokes, the mode's numbers (`Game.architectRules()`), the round and
 // stroke state read from the replicated mode state, the client-side checks
 // of a stroke before it is sent (the server checks again and refuses

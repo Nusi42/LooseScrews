@@ -1,4 +1,4 @@
-// Bored level (M4 C1, milestone-4-plan.md §3.2): the level's up turns 90
+// Bored level (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): the level's up turns 90
 // degrees about a seeded horizontal axis over 5 s and stays turned. B5 turns
 // the sky, sun, fog and shadows with the replicated up (renderer/turn.ts);
 // horizon assist rolls every pilot through the turn (ls-sim). C1 adds:

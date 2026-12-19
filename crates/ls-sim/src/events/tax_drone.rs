@@ -1,4 +1,4 @@
-//! Tax drone (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Tax drone (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! A drone enters from the nearest boundary cavern (at least
 //! `min_entry_distance` from the leader; it waits there with its siren

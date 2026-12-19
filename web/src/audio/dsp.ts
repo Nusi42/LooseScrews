@@ -1,4 +1,4 @@
-// Procedural sound synthesis (M4 A6, milestone-4-plan.md §3.7): renders a
+// Procedural sound synthesis (M4 A6, `docs/architecture/audio.md` "Engine"): renders a
 // sound definition (sounds/*.ts, sfxr-style parameter sets) into a mono
 // Float32Array. Pure maths, no WebAudio: the engine (engine.ts) copies the
 // samples into AudioBuffers, Node tests and `web/scripts/audio-preview.ts`

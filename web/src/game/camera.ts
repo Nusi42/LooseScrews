@@ -13,7 +13,7 @@ export interface CameraParams {
   far: number;
 }
 
-// ----- field of view (visual-quality-plan.md VQ1) -----------------------------
+// ----- field of view (docs/architecture/renderer.md, VQ1) ---------------------
 //
 // The player sets a horizontal FOV, defined at the 16:9 reference aspect.
 // Narrower screens (4:3, 16:10) keep that horizontal FOV (the vertical grows);

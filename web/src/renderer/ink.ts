@@ -1,4 +1,4 @@
-// Ink look (M4 A7, milestone-4-plan.md §3.3 "Palette"): the Palette slider
+// Ink look (M4 A7, `docs/architecture/renderer.md` "Ink look (Palette, M4 A7)"): the Palette slider
 // turns the world from full colour into black-and-white ink.
 //
 //   0-49    the colour grade's saturation falls to 50 % (no ink)

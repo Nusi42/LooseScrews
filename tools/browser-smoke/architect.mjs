@@ -1,5 +1,4 @@
-// Browser smoke phase "architect" (M4 C4; milestone-4-plan.md wave C
-// acceptance "C4"): a server with The Architect's rule set, two headless
+// Browser smoke phase "architect" (M4 C4; `docs/dev-guide.md` "12. Browser smoke test"): a server with The Architect's rule set, two headless
 // pages (fake pointer lock on both). The first page joins, the second joins
 // within the 10 s grace, so the first becomes the round's architect and the
 // second a runner. On the architect page: the architect HUD shows, a

@@ -1,4 +1,4 @@
-// Belt Up gallery scenes (M4 C7, docs/milestone-4-plan.md §5 wave C "C7"):
+// Belt Up gallery scenes (M4 C7, `docs/dev-guide.md` "Visual gallery and GPU budget"):
 // the start lights at a slot, racing inside the belt, skimming its surface,
 // the open line in the radiation, the dive to the exit, the exit portal and
 // sign, the whole ring from above, and the belt in a Palette 90 ink level.

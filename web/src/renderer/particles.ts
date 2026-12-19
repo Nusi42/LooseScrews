@@ -1,4 +1,4 @@
-// GPU particle system (visual-quality-plan.md VQ5).
+// GPU particle system (docs/architecture/renderer.md "Particles (VQ5)").
 //
 // Particles live in one storage buffer: a ring of `capacity` slots that
 // spawned particles overwrite oldest-first, followed by up to IMMEDIATE_MAX

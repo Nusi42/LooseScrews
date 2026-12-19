@@ -1,4 +1,4 @@
-//! M4 B6 acceptance (`docs/milestone-4-plan.md` §5 wave B) on generated
+//! M4 B6 acceptance (`docs/architecture/moods-and-world.md` "Tests and evidence") on generated
 //! asteroid belt levels:
 //!
 //! - fairness: one recorded racing line flown alone from each of the 8

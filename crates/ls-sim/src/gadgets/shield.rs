@@ -5,7 +5,7 @@
 //! blocked, wears the shield down, or partly passes through to the hull.
 //!
 //! Numbers (`data/gadgets/shield.ron`): `self_damage_reduction` (0.75 =
-//! self-damage cut by 75%, M2 plan) and `energy_per_damage` (energy the
+//! self-damage cut by 75%, M2 decision) and `energy_per_damage` (energy the
 //! shield loses per absorbed damage point). Toggle with G; the framework
 //! drains `drain_per_sec` while it is up and drops it at zero energy.
 //!

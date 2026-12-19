@@ -1,4 +1,4 @@
-// Kill-cam (M4 C3; milestone-4-plan.md §3.2 Tired announcer, §3.7): while
+// Kill-cam (M4 C3; `docs/architecture/renderer.md` "Event visuals: the spectacles (M4 C3)"): while
 // the Tired announcer event runs, every kill plays a 3 s replay of the
 // killer's view for everyone, picture in picture, narrated by the
 // announcer. The simulation schedules them (B3: `CueKind::KillCam` with

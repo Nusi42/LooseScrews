@@ -1,4 +1,4 @@
-// Comedy event visuals (M4 C1, milestone-4-plan.md §3.1-§3.2 and wave C):
+// Comedy event visuals (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"):
 // the hub main.ts and the gallery call. It reads what the running event does
 // (`Game.eventFx`, fx.ts), runs the event's module (one file per event in
 // this folder, registered in EVENT_VISUALS) and lets it linger after the end

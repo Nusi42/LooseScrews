@@ -1,4 +1,4 @@
-// Gravity wells (M4, Gravity Chaos slider; docs/milestone-4-plan.md §3.3, §3.8 "Wells").
+// Gravity wells (M4, Gravity Chaos slider; docs/architecture/contracts.md "Gravity wells").
 // Schema: `ls_sim::gravity::GravitySettings`. Accelerations in u/s^2, lengths in u.
 // Force law of every well: a = G r / (r^2 + s^2)^1.5, tapered by (1 - r^2/R^2)^2 to zero at its
 // range R; G is chosen so the untapered law peaks at `peak_accel` (at r = s / sqrt 2).

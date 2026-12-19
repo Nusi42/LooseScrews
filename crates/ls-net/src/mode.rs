@@ -4,8 +4,8 @@
 //!
 //! # Mode state in snapshots
 //!
-//! The last section of every snapshot (`docs/milestone-3-plan.md` §3.1,
-//! "Generic mode state on the wire"):
+//! The last section of every snapshot (`docs/architecture/netcode.md`,
+//! "Match transitions, lobby and mode state (protocol 5)"):
 //!
 //! ```text
 //! full    1 bit "present" (0: all defaults, e.g. practice), then
@@ -37,7 +37,7 @@
 //! # Mood (protocol 6)
 //!
 //! The comedy director's replicated state (`ls_sim::MoodView`,
-//! `docs/milestone-4-plan.md` §3.1) and the level's `up` (Bored level),
+//! `docs/architecture/netcode.md` "Protocol 6: moods, The Architect, Belt Up") and the level's `up` (Bored level),
 //! sent in full whenever any of it changes:
 //!
 //! ```text
@@ -977,8 +977,8 @@ pub(crate) fn read_mode_delta(
 
 // ----- lobby -----------------------------------------------------------------
 
-/// Lobby phase (`docs/milestone-3-plan.md` §3.1: Lobby -> Countdown ->
-/// Match -> Results -> Lobby).
+/// Lobby phase (`docs/architecture/modes-and-lobby.md` "Match lifecycle on a
+/// server": Lobby -> Countdown -> Match -> Results -> Lobby).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LobbyPhase {
     /// Waiting for players / ready-up (warm-up flying).

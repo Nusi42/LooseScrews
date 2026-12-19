@@ -1,4 +1,4 @@
-//! Gossip wall (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Gossip wall (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! When the event is announced a face starts growing on the rock surface
 //! nearest the centroid of the living ships ([`drone::rock_face`]: from

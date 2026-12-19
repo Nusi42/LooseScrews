@@ -56,7 +56,7 @@ export const KEY_BINDINGS: Readonly<Record<string, Action>> = {
   // Overdrive gamble: hold to pay missing weapon energy with hull (2 hull per 1 energy).
   KeyF: "overdrive",
   KeyH: "toggleHorizonAssist",
-  // Weapon selection (M2 plan): 1-9 and 0 pick the n-th carried primary in
+  // Weapon selection (M2 decision): 1-9 and 0 pick the n-th carried primary in
   // design-doc order, the mouse wheel cycles primaries, X cycles
   // secondaries, G uses the gadget.
   Digit1: "weapon1",

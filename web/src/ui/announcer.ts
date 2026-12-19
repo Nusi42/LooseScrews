@@ -1,4 +1,4 @@
-// The announcer (M4 A6, milestone-4-plan.md §3.7): a caption character at the
+// The announcer (M4 A6, `docs/architecture/audio.md` "Announcer"): a caption character at the
 // top left (portrait, name, line) that speaks event announcements, first
 // blood, multi-kills, cave-ins and the Tired announcer's kill-cam narration
 // in a synthesized gibberish voice (audio/voice.ts). One of three voice

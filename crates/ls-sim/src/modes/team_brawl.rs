@@ -4,7 +4,7 @@
 //!
 //! Settings: `ruleset::TeamBrawlRules` (`teams`, `match_secs`,
 //! `respawn_secs`, `kill_target`, `team_kill_penalty`). Design:
-//! `docs/milestone-3-plan.md` §3.2. Default rule sets:
+//! `docs/architecture/modes-and-lobby.md` "The modes as built". Default rule sets:
 //! `data/rulesets/team_brawl.ron`, `instagib_brawl.ron` (with the Instagib
 //! mutator) and `duel.ron` (free-for-all, first to 10).
 //!

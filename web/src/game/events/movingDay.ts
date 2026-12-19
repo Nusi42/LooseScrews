@@ -1,4 +1,4 @@
-// Moving day (M4 C1, milestone-4-plan.md §3.2): every pickup lying in the
+// Moving day (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): every pickup lying in the
 // level moves to another pickup point; nothing can be taken during the 2 s
 // move. The sim moves a pickup's content at once when the move starts
 // (`Command::MovePickup`); the client packs each one into a cardboard box

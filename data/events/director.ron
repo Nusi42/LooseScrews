@@ -1,4 +1,4 @@
-// The comedy director's cadence (docs/milestone-4-plan.md §3.1). One file per event sits next
+// The comedy director's cadence (docs/architecture/moods-and-world.md "Comedy director"). One file per event sits next
 // to this one. Code: crates/ls-sim/src/director/mod.rs. Schema: `ls_sim::director::DirectorDef`.
 DirectorDef(
     // Telegraph before every event (banner, sting, announcer line, in-world tell).

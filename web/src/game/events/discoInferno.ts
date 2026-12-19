@@ -1,4 +1,4 @@
-// Disco inferno (M4 C3; milestone-4-plan.md §3.2): the lights go down to
+// Disco inferno (M4 C3; `docs/architecture/renderer.md` "Event visuals: the spectacles (M4 C3)"): the lights go down to
 // 8 %, a mirror ball descends over the players and every ship leaves a light
 // trail in its side's colour (sim: B3's events/disco_inferno.rs, one
 // `ReplicatedKind::DiscoBall` prop spinning about the level's up, state

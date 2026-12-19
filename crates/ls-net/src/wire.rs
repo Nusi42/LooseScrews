@@ -73,7 +73,7 @@ pub mod ship_flags {
 /// still costs exactly 18 bytes).
 pub mod ship_ext {
     /// Pigmented on a monochrome level (drawn in colour, revealed to
-    /// everyone; `docs/milestone-4-plan.md` §3.4).
+    /// everyone; `docs/architecture/contracts.md` "Pigment").
     pub const PIGMENTED: u8 = 1 << 0;
     /// Hats worn (Hat rain), saturating at 31, in bits 3-7.
     pub const HATS_SHIFT: u32 = 3;

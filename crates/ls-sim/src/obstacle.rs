@@ -3,7 +3,7 @@
 //! place them at exactly the same spot every tick. Duck parade's rubber
 //! ducks are the first ([`crate::events::duck_parade`]); Belt Up's
 //! drifting boulders reuse the same push and absorb code
-//! (`docs/milestone-4-plan.md` §3.2, §3.8).
+//! (`docs/architecture/contracts.md` "Kinematic obstacles").
 //!
 //! An obstacle ignores rock (it is moved, not simulated). It
 //!

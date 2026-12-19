@@ -1,4 +1,4 @@
-// The comedy event visitors of M4 C2 (docs/milestone-4-plan.md §3.2), built
+// The comedy event visitors of M4 C2 (`docs/architecture/renderer.md` "Event visitors (M4 C2)"), built
 // with the VQ4 modelling kit: the Tax drone (a boxy bureaucrat with a
 // visor, a stern brow, a receipt printer, a necktie and a red-and-blue
 // siren), the Pizza delivery drone (a cheerful red quadcopter with a

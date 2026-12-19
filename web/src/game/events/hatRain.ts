@@ -1,4 +1,4 @@
-// Hat rain (M4 C3; milestone-4-plan.md §3.2): hats drift down along the
+// Hat rain (M4 C3; `docs/architecture/renderer.md` "Event visuals: the spectacles (M4 C3)"): hats drift down along the
 // level's up and rest on rock; touching one wears it (sim: B3's
 // events/hat_rain.rs, `ReplicatedKind::Hat` props with state [style 0-7,
 // phase 0 falling / 1 resting / 2 scattered / 3 scattered and resting], the

@@ -88,7 +88,7 @@ pub const TRAIL_TICKS: usize = 180;
 /// Hit iterations per projectile and tick (pierce and pass-through chains).
 const MAX_HITS_PER_TICK: usize = 8;
 /// Energy drained per second from a ship scraping a charged surface, unless
-/// the Leech Arc data sets `charged_drain_per_sec` (M2 plan: 5 energy/s).
+/// the Leech Arc data sets `charged_drain_per_sec` (M2 decision: 5 energy/s).
 pub const CHARGED_DRAIN_PER_SEC: f32 = 5.0;
 /// Wire ids of projectiles are `id & PROJECTILE_WIRE_MASK` (16 bits).
 pub const PROJECTILE_WIRE_MASK: u32 = 0xffff;

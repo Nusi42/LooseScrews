@@ -1,4 +1,4 @@
-// World visuals of M4 (B5; docs/milestone-4-plan.md §3.3, §3.4): what the
+// World visuals of M4 (B5; `docs/architecture/renderer.md` "World effects (M4 B5)"): what the
 // sliders put into the level, drawn on the client.
 //
 // - Gravity wells (Gravity Chaos, the Paperweight, Architect strokes,

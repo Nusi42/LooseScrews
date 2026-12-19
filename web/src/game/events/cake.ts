@@ -1,4 +1,4 @@
-// Everything is cake (M4 C1, milestone-4-plan.md §3.2): for 20 s every crater
+// Everything is cake (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): for 20 s every crater
 // is 1.44x as wide and crater debris repairs twice its scrap. The terrain
 // turns into cake in a wave from the tell's position (the living ships'
 // centroid at the announcement, `Game.eventFx` cake origin):

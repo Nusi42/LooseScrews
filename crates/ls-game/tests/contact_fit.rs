@@ -1,4 +1,5 @@
-//! Ships fit where the rock looks like they fit (VQ0, `docs/visual-quality-plan.md`).
+//! Ships fit where the rock looks like they fit (VQ0, `docs/architecture/contracts.md`
+//! "Terrain distance: bound vs. contact estimate").
 //!
 //! The cave generator's SDF is only a lower bound on the distance to the
 //! rock (gradient noise divided by its worst-case slope), so the sim's sphere

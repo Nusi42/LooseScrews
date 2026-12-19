@@ -1,5 +1,5 @@
 //! Belt Up: a race of 2-8 ships around an asteroid belt (M4 package B6;
-//! `docs/milestone-4-plan.md` §3.8).
+//! `docs/architecture/moods-and-world.md` "Belt Up").
 //!
 //! Settings: `ruleset::BeltUpRules` (`data/rulesets/belt_up.ron`). The
 //! level is an asteroid belt (`MatchSetup::belt`, generator archetype

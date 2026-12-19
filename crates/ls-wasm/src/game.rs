@@ -2371,7 +2371,7 @@ fn blend(prev: &ShipState, cur: &ShipState, alpha: f32) -> (Vec3, Quat) {
 }
 
 /// Surface state bits per chunk-mesh vertex (`ChunkMesh::surface`, drawn
-/// by the web client's terrain shader; M2 plan: hot, charged, glow).
+/// by the web client's terrain shader; M2 decision: hot, charged, glow).
 pub const SURFACE_HOT: u8 = 1 << 0;
 pub const SURFACE_CHARGED: u8 = 1 << 1;
 pub const SURFACE_GLOW: u8 = 1 << 2;

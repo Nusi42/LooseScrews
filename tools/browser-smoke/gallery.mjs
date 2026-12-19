@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Visual gallery (docs/visual-quality-plan.md, VQ8): renders the fixed scenes
+// Visual gallery (docs/dev-guide.md "Visual gallery and GPU budget"): renders the fixed scenes
 // of web/src/gallery/scenes.ts (cave close-up, cave tunnel, open sky, mine
 // shaft, material border, paint edges, surface states, the four hulls, a
 // fight frame with an explosion) in a locally

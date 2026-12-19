@@ -1,4 +1,4 @@
-//! Disco inferno (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Disco inferno (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 20 s the sun and ambient light drop to 8 % (`light_level`; the
 //! client dims them while the [`MoodView`](crate::director::MoodView) names

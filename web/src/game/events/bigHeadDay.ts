@@ -1,4 +1,4 @@
-// Big head day (M4 C1, milestone-4-plan.md §3.2): for 15 s every ship's hit
+// Big head day (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): for 15 s every ship's hit
 // sphere against projectiles is 3x larger. Each ship wears it as a cartoon
 // balloon head of exactly that size: a glossy translucent balloon in its
 // side's colour around the hull with a face on its nose side (raised brows,

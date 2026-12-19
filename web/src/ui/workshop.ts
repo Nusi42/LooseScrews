@@ -1,4 +1,4 @@
-// World workshop (M4 A8, milestone-4-plan.md §3.7 "World workshop"): the
+// World workshop (M4 A8, `docs/architecture/moods-and-world.md` "World workshop"): the
 // start screen's "Make a world" page. Seven sliders with one-line meanings,
 // a seed with a dice button, the level archetype (Classic or Asteroid belt,
 // §3.8), the share code with "Save" (copy), "Fly it" (practice on the world)
@@ -96,7 +96,7 @@ export function clampSlider(n: number): number {
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const fmt = (n: number): string => (Math.round(n * 2) / 2).toString();
 
-/** Level box of a Verticality value (milestone-4-plan.md §3.3): chunks of 32 u. */
+/** Level box of a Verticality value (`docs/architecture/moods-and-world.md` "Classic levels"): chunks of 32 u. */
 export function verticalityBox(v: number): [number, number, number] {
   if (v < 20) return [10, 2, 10];
   if (v < 40) return [9, 3, 9];

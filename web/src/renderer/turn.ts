@@ -1,4 +1,4 @@
-// The level's turned up (M4 B5, Bored level: docs/milestone-4-plan.md §3.2).
+// The level's turned up (M4 B5, Bored level: `docs/architecture/renderer.md` "World effects (M4 B5)").
 // The sim keeps terrain in place and turns `World::up` 90 degrees about a
 // seeded horizontal axis; the client turns everything that hangs off the
 // level's up with it: the sky (sun, nebula, planet, stars), the sun's light

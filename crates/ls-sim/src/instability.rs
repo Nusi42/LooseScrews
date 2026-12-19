@@ -1,4 +1,4 @@
-//! Instability (M4; `docs/milestone-4-plan.md` §3.3 "Instability").
+//! Instability (M4; `docs/architecture/contracts.md` "Instability").
 //!
 //! - **Weaker rock.** Every crater's radius ([`crate::Ctx::crater`]) is
 //!   multiplied by `1 + crater_scale_at_100 * instability / 100` on top of

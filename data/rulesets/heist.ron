@@ -3,7 +3,7 @@
 // deliveries or the most in 12 minutes wins. `teams: 0` is the free-for-all
 // variant for fewer than 4 players.
 // Schema: `ls_sim::RuleSet` (rule set v2). Weapons and gadgets not listed are Banned.
-// Design: docs/milestone-3-plan.md 3.2 (Heist). Loadout and pickups as Paint the Void
+// Design: docs/architecture/modes-and-lobby.md (The modes as built). Loadout and pickups as Paint the Void
 // without the Paint Thrower; friendly fire 50% in team modes, all ship types allowed.
 RuleSet(
     name: "Heist",

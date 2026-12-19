@@ -32,7 +32,7 @@ pub enum Archetype {
     #[default]
     Classic,
     /// A flat ring of asteroids around an open centre with 8-fold symmetry
-    /// (Belt Up; `docs/milestone-4-plan.md` §3.8).
+    /// (Belt Up; `docs/architecture/moods-and-world.md` "Asteroid belts").
     Belt,
 }
 
@@ -85,7 +85,8 @@ pub enum WellKind {
 ///
 /// The generator places the core as rock (hard material) and keeps the
 /// hollow around it open; the simulation turns `strength` and `range` into
-/// a pull (A4: the softened inverse-square law of the M4 plan §3.3, with its
+/// a pull (A4: the softened inverse-square law of `docs/architecture/contracts.md`
+/// "Gravity wells", with its
 /// tuning in `data/world/gravity.ron`).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct WellSite {

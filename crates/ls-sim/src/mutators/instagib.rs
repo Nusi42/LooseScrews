@@ -2,7 +2,7 @@
 //! gadgets; hull and energy hidden, boost kept; instant respawn in modes
 //! with respawns. Works on every PvP mode.
 //!
-//! Design: `docs/milestone-3-plan.md` §3.2 (Instagib).
+//! Design: `docs/design/game-design-doc.md` (Mutators).
 //!
 //! - `rewrite_rules`: the effective rule set allows only the Railspike, as
 //!   `LoadoutOnly` (Paint the Void also keeps its Paint Thrower, the mode's

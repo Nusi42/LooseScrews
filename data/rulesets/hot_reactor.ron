@@ -1,7 +1,7 @@
 // Default rule set for Hot Reactor: free-for-all, 3 lives, 15 minute limit.
 // Schema: `ls_sim::RuleSet` (rule set v2). Weapons and gadgets not listed are Banned.
-// Mode rules: crates/ls-sim/src/modes/hot_reactor.rs; numbers from docs/milestone-3-plan.md
-// section 3.2 (fuse 20 s, +0.5x speed per ship within 15 u of the holder, blast 10 u / 60 damage,
+// Mode rules: crates/ls-sim/src/modes/hot_reactor.rs; numbers in this file
+// (fuse 20 s, +0.5x speed per ship within 15 u of the holder, blast 10 u / 60 damage,
 // 1 s pass immunity, next reactor 3 s after a detonation). Arsenal as Paint the Void without
 // the Paint Thrower (that mode's tool).
 RuleSet(

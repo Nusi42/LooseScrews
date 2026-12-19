@@ -1,5 +1,5 @@
 // Procedural rock textures and the terrain material bind group (VQ3b,
-// docs/visual-quality-plan.md §3). At start-up a compute shader fills a
+// docs/architecture/renderer.md "Terrain (VQ3b)"). At start-up a compute shader fills a
 // 512² two-layer rgba8unorm texture array with tiling noise and builds its
 // mip chain, so the terrain shader samples smooth, filtered detail instead of
 // the old `fract(sin(...))` per-cube hash (blocky checkerboard, `sin`

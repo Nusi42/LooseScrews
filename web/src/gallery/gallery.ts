@@ -1,4 +1,4 @@
-// Visual gallery page (`?gallery=<scene id>`, docs/visual-quality-plan.md VQ8):
+// Visual gallery page (`?gallery=<scene id>`, docs/dev-guide.md "Visual gallery and GPU budget"):
 // renders one fixed scene of scenes.ts at a fixed pose and time, for
 // before/after screenshots and the GPU budget check driven by
 // tools/browser-smoke/gallery.mjs.

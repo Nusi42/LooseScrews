@@ -1,7 +1,7 @@
 //! Scenario tests of the world and movement events (M4 wave B package B1):
 //! Bored level, Level hiccups, Gravity coffee break, Wrong genre, Big head
 //! day, Rubber chickens, Moving day, Everything is cake. One test per rule
-//! of `docs/milestone-4-plan.md` §3.2.
+//! of `docs/architecture/moods-and-world.md` "Event rules as built".
 
 use ls_math::terrain::{BoxRoomTerrain, TerrainEdit};
 use ls_math::{det, Quat, Tick, Vec3};

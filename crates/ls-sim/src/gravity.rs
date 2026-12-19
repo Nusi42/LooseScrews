@@ -1,5 +1,4 @@
-//! Gravity wells (M4, Gravity Chaos; `docs/milestone-4-plan.md` §3.3 and
-//! §3.8 "Wells").
+//! Gravity wells (M4, Gravity Chaos; `docs/architecture/contracts.md` "Gravity wells").
 //!
 //! A level has static wells (generator sites, [`WellSite`]: a dense rock
 //! core in a carved hollow, or a belt's shepherd moon) whose strength and

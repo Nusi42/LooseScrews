@@ -1050,7 +1050,7 @@ mod tests {
         assert_eq!(fresh, t.edit_log());
     }
 
-    /// M2 plan: a charged surface (Leech Arc) drains 5 energy/s from a ship
+    /// M2 decision: a charged surface (Leech Arc) drains 5 energy/s from a ship
     /// scraping it. The simulation reads the states through
     /// `SimTerrain::surface_states_near`, which this adapter answers from the
     /// chunk store; a ship in open space is not drained, and the drain ends

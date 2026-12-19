@@ -1,5 +1,5 @@
-// Gallery strips of the comedy events (milestone-4-plan.md §5 wave C: "for
-// each event, gallery strip `event-<id>` (announce, peak, aftermath)"). Pure
+// Gallery strips of the comedy events (`docs/dev-guide.md` "Visual gallery and GPU budget"; one strip
+// `event-<id>` per event: announce, peak, aftermath). Pure
 // data (imported by scenes.ts, also from Node); gallery/eventScenesRun.ts
 // builds them in the page. Every scene renders without the event visuals
 // with `--query eventfx=off` (the before shots).

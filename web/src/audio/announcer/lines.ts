@@ -1,4 +1,4 @@
-// Announcer line sets (M4 A6, milestone-4-plan.md §3.7): what the announcer
+// Announcer line sets (M4 A6, `docs/architecture/audio.md` "Announcer"): what the announcer
 // says, per voice pack (tired.ts, overexcited.ts, passiveAggressive.ts).
 // Client-only text, not hashed, not in data/. Triggers:
 //   event.<event id>   the 3 s telegraph of a comedy event ({target} = the

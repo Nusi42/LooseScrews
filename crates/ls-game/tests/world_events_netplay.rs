@@ -1,4 +1,4 @@
-//! M4 wave B package B1 acceptance (`docs/milestone-4-plan.md` §5 wave B):
+//! M4 wave B package B1 acceptance (`docs/architecture/moods-and-world.md` "Tests and evidence"):
 //! every world and movement event (Bored level, Level hiccups, Gravity
 //! coffee break, Wrong genre, Big head day, Rubber chickens, Moving day,
 //! Everything is cake) forced in turn in an in-process match with 4 clients

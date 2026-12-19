@@ -1,5 +1,5 @@
-// The visual gallery's fixed scenes and the GPU frame budget (docs/visual-quality-plan.md
-// §3, VQ8). Pure data and maths: imported by the in-page gallery
+// The visual gallery's fixed scenes and the GPU frame budget (docs/architecture/renderer.md
+// "Quality bar, budgets and rules"; docs/dev-guide.md "Visual gallery and GPU budget"). Pure data and maths: imported by the in-page gallery
 // (gallery.ts) and by tools/browser-smoke/gallery.mjs (Node strips the types).
 
 import type { Quat } from "../math/quat.ts";
@@ -80,7 +80,7 @@ export const FIT_TUNNEL_RADIUS = 0.6;
 export interface GalleryScene {
   id: string;
   title: string;
-  /** Which review finding (visual-quality-plan.md "Acceptance (whole track)") the shot answers. */
+  /** Which visual review finding (docs/architecture/renderer.md "Quality bar, budgets and rules") the shot answers. */
   covers: string;
   world: GalleryWorld;
   pose: PoseKind;
@@ -153,7 +153,7 @@ const SUNLIT_CAVES: GalleryWorld = { seed: 7, enclosure: 47, density: 60 };
 /** The start screen's first backdrop world (attract/backdrop.ts BACKDROP_WORLDS[0]). */
 const BACKDROP: GalleryWorld = { seed: 6, enclosure: 35, density: 65 };
 
-/** M4 A7: the Palette steps (§3.3 of milestone-4-plan.md) on caves (with the four hulls), mines and open sky. */
+/** M4 A7: the Palette steps (`docs/architecture/renderer.md` "Ink look (Palette, M4 A7)") on caves (with the four hulls), mines and open sky. */
 const PALETTE_STEPS = [0, 40, 65, 85, 100] as const;
 
 function paletteScenes(): GalleryScene[] {

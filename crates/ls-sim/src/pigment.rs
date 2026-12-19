@@ -1,4 +1,4 @@
-//! Pigment on monochrome levels (M4; `docs/milestone-4-plan.md` §3.4).
+//! Pigment on monochrome levels (M4; `docs/architecture/contracts.md` "Pigment").
 //!
 //! A level is monochrome when `MatchSetup::monochrome` is set (Palette 80
 //! or more) or the mode is Last Color Standing. Then the world keeps pigment

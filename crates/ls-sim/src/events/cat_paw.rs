@@ -1,4 +1,4 @@
-//! Cat paw (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Cat paw (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! A giant cat reaches into the level. The tell (3 s announce phase): the
 //! paw waits outside the boundary wall nearest the densest group of ships

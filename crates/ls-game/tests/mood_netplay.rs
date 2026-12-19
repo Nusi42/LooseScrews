@@ -1,4 +1,4 @@
-//! M4 A5 acceptance (`docs/milestone-4-plan.md` §5 wave A): clients
+//! M4 A5 acceptance (`docs/architecture/moods-and-world.md` "Tests and evidence"): clients
 //! predicting through the comedy director's movement effects, a turned
 //! level up, a gravity well field and dynamic wells that start and end
 //! mid-flight keep the reconciliation error under 0.05 u, in an in-process

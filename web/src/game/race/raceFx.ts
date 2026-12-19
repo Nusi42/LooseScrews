@@ -1,5 +1,5 @@
-// Belt Up's world presentation in the client (M4 C7, docs/milestone-4-plan.md
-// §3.8 "Visuals" and "HUD"): everything a belt level shows besides its
+// Belt Up's world presentation in the client (M4 C7, `docs/architecture/renderer.md` "Belt Up (M4 C7)"):
+// everything a belt level shows besides its
 // rock, for any mode that runs on a belt.
 //
 // - The belt look for the renderer (renderer/belt.ts `BeltLook`): dust band,

@@ -1,4 +1,4 @@
-//! `--event-schedule <FILE|SPEC>` (M4 plan §3.1): forces comedy events at
+//! `--event-schedule <FILE|SPEC>` (`docs/architecture/moods-and-world.md` "Comedy director"): forces comedy events at
 //! given times of every match, for end-to-end runs and the browser smoke
 //! only (the server logs a warning when it is set). The events ignore the
 //! Absurdity, rule set bans, mode vetoes, `enabled` and eligibility

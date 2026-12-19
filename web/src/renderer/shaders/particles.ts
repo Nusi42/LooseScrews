@@ -1,4 +1,4 @@
-// Particle shaders (visual-quality-plan.md VQ5): camera-facing billboards,
+// Particle shaders (docs/architecture/renderer.md, VQ5): camera-facing billboards,
 // velocity-stretched sprites, fixed-length ribbon sections and surface-
 // oriented quads, pulled from a storage buffer of particles whose motion is
 // analytic (position and velocity at any age from the spawn state and a

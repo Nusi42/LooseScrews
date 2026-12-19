@@ -1,4 +1,4 @@
-//! Wrong genre (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Wrong genre (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 10 s the match is a side-scroller:
 //! - every ship is locked to the plane through its position perpendicular to

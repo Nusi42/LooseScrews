@@ -1,4 +1,4 @@
-// The announcer's gibberish voice (M4 A6, milestone-4-plan.md §3.7): a small
+// The announcer's gibberish voice (M4 A6, `docs/architecture/audio.md` "Announcer"): a small
 // formant synthesizer that "speaks" a caption line as made-up syllables
 // shaped by its letters. Each vowel group of a word becomes a syllable whose
 // vowel colour comes from its first vowel letter and whose onset is a

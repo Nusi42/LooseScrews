@@ -1,7 +1,7 @@
 //! Bolt Rocket: dumbfire ordnance secondary, limited count. Design doc: "Dumbfire, 40 u/s.
 //! Malus: small blast. Lasting effect: 2 u crater" (diameter -> radius 1.0).
 //!
-//! Numbers: `data/weapons/bolt_rocket.ron` (M2 plan: 30 direct plus splash).
+//! Numbers: `data/weapons/bolt_rocket.ron` (M2 decision: 30 direct plus splash).
 //!
 //! Status: implemented. The generic hooks are exactly the design behaviour: a straight rocket,
 //! direct hit plus a small splash (2.5 u) that also hurts its owner, knockback, and a 2 u crater

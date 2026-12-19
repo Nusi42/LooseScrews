@@ -5,7 +5,7 @@
 //! Numbers: `data/weapons/paint_thrower.ron` (the colour effects' numbers are ship tuning,
 //! `data/ships/*.ron`: `paint_bounce_restitution`, `paint_sticky_speed`).
 //!
-//! Behaviour (M2 plan decision "Paint Thrower colours"):
+//! Behaviour (M2 decision "Paint Thrower colours"):
 //! - Colour: the V key (`Buttons::WEAPON_MODE`, [`WeaponBehavior::on_mode`] while the Paint
 //!   Thrower is the selected primary) cycles red, blue, yellow. The colour is the weapon's
 //!   state (`ShipState::weapon_state`, `ls_math::terrain::PAINT_*`; unset = red); every switch
@@ -348,7 +348,7 @@ mod tests {
         assert!(later.team_cells[0] >= cov.team_cells[0]);
     }
 
-    /// M2 plan: V cycles the colour red, blue, yellow; blobs carry it and
+    /// M2 decision: V cycles the colour red, blue, yellow; blobs carry it and
     /// paint with it; each switch cues the HUD; scoring counts the team.
     #[test]
     fn v_cycles_the_paint_colour() {

@@ -5,7 +5,7 @@
 //! Settings: `ruleset::LastColorStandingRules` (`colour`, `drain_per_kill`,
 //! `stalemate_secs`, `stalemate_drain_secs`); default rule set
 //! `data/rulesets/last_color_standing.ron`. Design:
-//! `docs/milestone-3-plan.md` §3.2.
+//! `docs/architecture/modes-and-lobby.md` "The modes as built".
 //!
 //! Rules as built:
 //! - Every player starts with `colour` (100) in [`PlayerMode::meter`].

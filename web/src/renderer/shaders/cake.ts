@@ -1,4 +1,4 @@
-// Everything is cake (M4 C1, milestone-4-plan.md §3.2): the terrain shader's
+// Everything is cake (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): the terrain shader's
 // cake branch. Inside a sphere around the wave's origin (TerrainParams
 // `cake`: origin, radius; `cake_up`: the level's up, amount) the rock turns
 // into a layer cake: golden sponge with pores, cream and jam layers along

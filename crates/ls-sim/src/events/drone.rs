@@ -1,6 +1,5 @@
 //! Shared pieces of the visitor events (M4 B2: Tax drone, Pizza delivery,
-//! Customer survey, Mimic pickups, Gossip wall; `docs/milestone-4-plan.md`
-//! §3.2):
+//! Customer survey, Mimic pickups, Gossip wall; `docs/architecture/moods-and-world.md` "Event rules as built"):
 //!
 //! - [`NavGraph`]: the level's connection network (hub caverns and tunnel
 //!   centre lines, from `ls_worldgen::Network`) as a graph the drones fly

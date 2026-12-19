@@ -1,4 +1,4 @@
-// Browser smoke phase "race" (M4 C6; milestone-4-plan.md wave C acceptance, Belt Up): two players
+// Browser smoke phase "race" (M4 C6; `docs/dev-guide.md` "12. Browser smoke test", Belt Up): two players
 // in separate headless browser contexts race Belt Up on an asteroid belt (an ls-server with the
 // lobby on and a shortened rule set: 2 heats of at most 100 s after 8 s of start lights). Both ready up in the warm-up, the
 // countdown leads into the race, and each page is flown by a small autopilot in this script

@@ -1,4 +1,4 @@
-//! Pizza delivery (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Pizza delivery (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! A drone brings a pizza to a random living player weighted toward low
 //! hull (`director::pick_low_hull`). It enters from the boundary cavern

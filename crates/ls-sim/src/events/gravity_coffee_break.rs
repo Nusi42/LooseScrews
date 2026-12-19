@@ -1,4 +1,4 @@
-//! Gravity coffee break (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Gravity coffee break (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! Every gravity well (the level's and the dynamic ones: Paperweights,
 //! Architect strokes) switches off for 20 s: the pull fades to nothing over

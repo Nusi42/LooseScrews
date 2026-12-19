@@ -1,4 +1,4 @@
-//! Decoy (design doc, Gadgets; M2 plan): a copy of your ship that draws fire.
+//! Decoy (design doc, Gadgets; M2 decision): a copy of your ship that draws fire.
 //! Integrity equals the owner's max hull; it lasts `duration_secs` (6 s).
 //! When its timer runs out it snaps back to its owner like a rubber band,
 //! very fast (`return_speed`), and hits the first ship on its path for

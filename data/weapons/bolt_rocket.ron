@@ -1,6 +1,6 @@
 // Bolt Rocket: dumbfire ordnance secondary, limited count.
 // Design doc: "Dumbfire, 40 u/s. Malus: small blast. Lasting effect: 2 u crater" (diameter -> radius 1.0).
-// M2 plan: 30 direct damage plus splash.
+// M2 decision: 30 direct damage plus splash.
 // Behaviour: crates/ls-sim/src/weapons/ordnance/bolt_rocket.rs (implemented: the generic hooks are the M1 behaviour).
 WeaponDef(
     id: "bolt_rocket",

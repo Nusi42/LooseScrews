@@ -115,7 +115,7 @@ test("asteroid belts are open space with a sky", () => {
 });
 
 /**
- * Test-only encoder of the generator version 4 layout (milestone-4-plan.md §3.8: version 8,
+ * Test-only encoder of the generator version 4 layout (`docs/architecture/contracts.md` "Share codes": version 8,
  * archetype 3, seed 64, sliders 47 as one base-101 number with Enclosure most significant, CRC-8).
  * Checked against a code made by the Rust encoder (ls-worldgen golden fixture).
  */

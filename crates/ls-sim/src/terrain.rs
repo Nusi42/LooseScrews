@@ -98,8 +98,7 @@ pub trait SimTerrain: TerrainQuery {
     /// (the mode's own crushing rules still apply).
     fn set_shell(&mut self, _shell: Option<ShellSphere>) {}
 
-    /// The Architect's reshape strokes (M4, `docs/milestone-4-plan.md`
-    /// §3.5 "Stroke edits"): the field (signed distance, negative in rock)
+    /// The Architect's reshape strokes (M4, `docs/architecture/contracts.md` "Reshape sampling"): the field (signed distance, negative in rock)
     /// the level's generator gives at each of `points` with world slider
     /// `slider` ([`reshape_slider`]: share-code order) moved by `delta`
     /// (clamped to 0..=100), written to `out` (cleared first). `false`

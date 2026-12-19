@@ -1,7 +1,6 @@
 //! Event replay hashes (M4 wave B): one scripted 8-ship replay per built
 //! comedy event, forced by the schedule, for the native-vs-WASM determinism
-//! cross-check (`docs/milestone-4-plan.md` §4: "one 20 s replay per
-//! event").
+//! cross-check (`docs/architecture/determinism.md` "Milestone 4 record").
 //!
 //! Each replay plays the [`crate::golden`] scripted inputs (pseudo-random
 //! buttons and thrust, aiming at the nearest enemy) in the golden arena

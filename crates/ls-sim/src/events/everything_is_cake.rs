@@ -1,4 +1,4 @@
-//! Everything is cake (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Everything is cake (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 20 s every crater has `crater_scale` (1.44x) the radius, about 3x
 //! the volume, on top of rock strength and Instability (`crater_scale`),

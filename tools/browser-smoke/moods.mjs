@@ -1,4 +1,4 @@
-// Browser smoke phase "moods" (M4 C6; milestone-4-plan.md wave C acceptance): every comedy event
+// Browser smoke phase "moods" (M4 C6; `docs/dev-guide.md` "12. Browser smoke test"): every comedy event
 // forced once in a practice match in the real client (headless, fake pointer lock), with a
 // three-frame strip per event: the tell (1.5 s into the 3 s warning), the peak (a moment of the
 // active phase chosen per event, reached with `window.__lsEvents.warp`, then 0.9 s of live

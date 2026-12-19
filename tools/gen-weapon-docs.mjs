@@ -979,7 +979,7 @@ const MOOD_NAMES = { Calm: "calm", Bored: "bored", Grumpy: "grumpy", Giddy: "gid
 
 /**
  * What each event does, for players, from its data (`p` = params, `d` = the
- * definition). The rules are in docs/milestone-4-plan.md §3.2 and the event
+ * definition). The rules are in `docs/architecture/moods-and-world.md` "Event rules as built" and the event
  * modules; an event without an entry here shows its data file's name only.
  */
 const EVENT_TEXT = {

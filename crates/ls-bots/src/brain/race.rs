@@ -1,4 +1,4 @@
-//! Belt Up racing (M4 package C5; `docs/milestone-4-plan.md` §3.8 "Bots").
+//! Belt Up racing (M4 package C5; `docs/architecture/server.md` "Bots in moods (M4 package C5)").
 //!
 //! A racer follows a planned racing line ([`crate::race_line`]):
 //!

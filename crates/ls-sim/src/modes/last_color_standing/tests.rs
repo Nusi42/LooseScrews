@@ -1,5 +1,5 @@
 //! Last Color Standing scenario tests (one per core rule of
-//! `docs/milestone-3-plan.md` §3.2), the default rule set and the 60 s
+//! `docs/architecture/modes-and-lobby.md` "The modes as built"), the default rule set and the 60 s
 //! replay golden hash.
 
 use ls_math::terrain::BoxRoomTerrain;

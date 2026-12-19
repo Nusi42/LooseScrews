@@ -1,5 +1,5 @@
-// Gallery strips of the visitor events (M4 C2; docs/milestone-4-plan.md §5
-// wave C: per event three frames, the tell, the peak and the aftermath):
+// Gallery strips of the visitor events (M4 C2; `docs/dev-guide.md` "Visual gallery and GPU budget":
+// per event three frames, the tell, the peak and the aftermath):
 // `event-<id>-a|b|c` for the Tax drone, Pizza delivery, Customer survey,
 // Mimic pickups and Gossip wall. Pure data (imported by scenes.ts, also from
 // Node); gallery/visitorRun.ts builds them in the page from synthetic sim

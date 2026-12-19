@@ -1,4 +1,4 @@
-//! Scenario tests of B3's spectacles (`docs/milestone-4-plan.md` §3.2): Duck
+//! Scenario tests of B3's spectacles (`docs/architecture/moods-and-world.md` "Event rules as built"): Duck
 //! parade, Hat rain, Cat paw, Disco inferno, Tired announcer. Every rule of
 //! the plan's event table has a test here; the replays are in
 //! `crate::event_replays`.

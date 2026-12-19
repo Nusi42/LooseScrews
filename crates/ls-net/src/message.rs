@@ -304,7 +304,7 @@ pub enum Message {
     ArchitectAction(ArchitectActionMsg),
 }
 
-/// A stroke the Architect places (`docs/milestone-4-plan.md` §3.5): the
+/// A stroke the Architect places (`docs/architecture/moods-and-world.md` "The Architect"): the
 /// stroke kind (`ls_sim` Architect stroke index), its centre and radius.
 /// Raw `f32` bits; the server validates kind, budget, cooldown, range and
 /// radius (12-24 u) and counts rejected actions.

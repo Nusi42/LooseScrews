@@ -1,4 +1,4 @@
-// Belt Up's course for the client (M4 C7, docs/milestone-4-plan.md §3.8):
+// Belt Up's course for the client (M4 C7, `docs/architecture/renderer.md` "Belt Up (M4 C7)"):
 // the asteroid belt as the HUD and the race visuals read it (ls-wasm
 // `Game.beltSite()` JSON), a mirror of the simulation's progress function
 // (`ls_sim::modes::belt_up::progress`, checked against a Rust fixture in

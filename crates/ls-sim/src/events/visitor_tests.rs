@@ -1,5 +1,4 @@
-//! Scenario tests of the visitor events (M4 B2, `docs/milestone-4-plan.md`
-//! §3.2): Tax drone, Pizza delivery, Customer survey, Mimic pickups and
+//! Scenario tests of the visitor events (M4 B2, `docs/architecture/moods-and-world.md` "Event rules as built"): Tax drone, Pizza delivery, Customer survey, Mimic pickups and
 //! Gossip wall, each forced by `World::schedule_event` in a box room (or a
 //! room split by a wall with one doorway for the network path).
 

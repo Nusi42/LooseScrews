@@ -1,4 +1,4 @@
-//! M4 B3 acceptance (`docs/milestone-4-plan.md` §5 wave B): each of the
+//! M4 B3 acceptance (`docs/architecture/moods-and-world.md` "Tests and evidence"): each of the
 //! spectacle events (Duck parade, Hat rain, Cat paw, Disco inferno, Tired
 //! announcer) runs in an in-process netplay test with 4 clients (a `Room`
 //! and `ClientSession`s over `MemoryTransport` with latency, one link

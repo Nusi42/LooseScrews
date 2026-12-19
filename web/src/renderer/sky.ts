@@ -1,4 +1,4 @@
-// Sky and atmosphere on the GPU (docs/visual-quality-plan.md VQ7):
+// Sky and atmosphere on the GPU (docs/architecture/renderer.md, VQ7):
 // - the environment cube (ENV_SIZE per face, full mip chain, rgba16float),
 //   baked once per world by `setAtmosphere`; the frame bind group exposes it
 //   to every scene shader for the fog (frame.ts `apply_fog`);

@@ -1,4 +1,4 @@
-// Rubber chickens (M4 C1, milestone-4-plan.md §3.2): for 12 s every new shot
+// Rubber chickens (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): for 12 s every new shot
 // is a rubber chicken (ls-sim `proj_flags::CHICKEN`, replicated; ls-wasm
 // adds 256 to the projectile state). Flight, damage and craters are
 // unchanged, so only the look changes:

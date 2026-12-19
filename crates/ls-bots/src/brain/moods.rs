@@ -1,5 +1,5 @@
 //! Bots in moods (M4 package C5): what the bots do about the world physics
-//! and the comedy director (`docs/milestone-4-plan.md` §3.1-§3.4, §5 C5).
+//! and the comedy director (`docs/architecture/server.md` "Bots in moods (M4 package C5)").
 //!
 //! - **Gravity wells.** The pull on the ship is part of the perception;
 //!   every axis without input gets a small counter-thrust against it (an

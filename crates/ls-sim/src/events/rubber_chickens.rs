@@ -1,4 +1,4 @@
-//! Rubber chickens (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Rubber chickens (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 12 s every new projectile is flagged `CHICKEN` (`projectile_flags`;
 //! sub-projectiles too); speed, damage and craters unchanged. Projectiles

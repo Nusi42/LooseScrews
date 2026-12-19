@@ -1,5 +1,5 @@
-// M4 C3's spectacle event visuals behind one object (milestone-4-plan.md
-// §3.2, wave C "C3"): Duck parade, Hat rain, Cat paw, Disco inferno and the
+// M4 C3's spectacle event visuals behind one object (`docs/architecture/renderer.md` "Event visuals: the spectacles (M4 C3)"):
+// Duck parade, Hat rain, Cat paw, Disco inferno and the
 // Tired announcer's kill-cams. main.ts creates one per game and calls, each
 // frame: `update` (after the world visuals), `addToScene` (after the scene
 // builder, which leaves the props to us: `skipKinds`), uses `lightLevel`,

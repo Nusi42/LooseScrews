@@ -1,4 +1,4 @@
-// Wrong genre's 8-bit look (M4 C1, milestone-4-plan.md §3.2): the composite
+// Wrong genre's 8-bit look (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): the composite
 // (shaders/post.ts) samples the frame in square cells (a quarter of the
 // resolution at 1080p: 4 px cells) and maps every cell to the nearest of 16
 // colours (the PICO-8 palette) after a 4x4 ordered dither, so the 3D frame

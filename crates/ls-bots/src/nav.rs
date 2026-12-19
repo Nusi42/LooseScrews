@@ -8,7 +8,7 @@
 //! checked, the two teams' halves connect only through spots where the
 //! terrain SDF stays below 0.75 u (the Tinker's radius is 0.5). Local
 //! steering with a 3 u wall clearance never finds or enters those passages,
-//! so bots on those worlds never met (M1 issue A, `docs/milestone-2-plan.md`).
+//! so bots on those worlds never met (M1 issue A).
 //!
 //! # The grid
 //!

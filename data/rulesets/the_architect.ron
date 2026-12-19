@@ -1,7 +1,7 @@
 // Default rule set for The Architect (M4): one architect without a ship moves the sliders
 // live inside regions against the runners, who must reach the exit gate at the far end.
 // Schema: `ls_sim::RuleSet` (rule set v2). Weapons and gadgets not listed are Banned.
-// Design: docs/milestone-4-plan.md 3.5 (The Architect). Free-for-all: runners cannot damage
+// Design: docs/architecture/moods-and-world.md "The Architect". Free-for-all: runners cannot damage
 // each other (the mode zeroes it); a match is min(players, 3) rounds of 4 minutes and the
 // architect role rotates by join order. Runners: two lives per round, Scrap Laser and four
 // Bolt Rockets (to dig through rubble), pickups as in Heist. Each runner through the exit

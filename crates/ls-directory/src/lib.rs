@@ -1,5 +1,5 @@
 //! `ls-directory`: the optional server directory behind the browser's server
-//! list (milestone 3, `docs/milestone-3-plan.md` §3.1).
+//! list (milestone 3, `docs/architecture/directory.md`).
 //!
 //! Game servers that run with `--directory <url>` send a heartbeat every
 //! 10 s ([`api::Heartbeat`]); entries expire 30 s after the last one. The

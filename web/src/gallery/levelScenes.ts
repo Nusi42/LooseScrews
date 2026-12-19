@@ -1,5 +1,4 @@
-// Level-shape scenes of generator version 4 (M4 A1, docs/milestone-4-plan.md
-// §3.3 and §3.8): the flat and tall level boxes of the Verticality slider,
+// Level-shape scenes of generator version 4 (M4 A1, `docs/architecture/moods-and-world.md` "Levels: generator version 4"): the flat and tall level boxes of the Verticality slider,
 // gravity wells (Gravity Chaos) in caverns and in open sky, and the asteroid
 // belt of Belt Up. Pure data (imported by scenes.ts) plus the camera poses
 // that need the level's well and belt sites (levelPose), which gallery.ts

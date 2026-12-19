@@ -1,4 +1,4 @@
-// The Architect's client (M4 C4, milestone-4-plan.md §3.5 and wave C):
+// The Architect's client (M4 C4, `docs/architecture/renderer.md` "The Architect (M4 C4)"):
 // one object per match that main.ts calls once per frame. For the round's
 // architect it flies the god camera (camera.ts: free flight or the map view
 // with the cut), aims and places strokes (number keys, the R wheel, the

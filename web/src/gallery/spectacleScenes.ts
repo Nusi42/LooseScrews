@@ -1,6 +1,5 @@
-// Gallery strips of M4 C3's spectacle events (milestone-4-plan.md §5 wave
-// C: "for each event, gallery strip `event-<id>` (announce, peak,
-// aftermath)"): Duck parade, Hat rain, Cat paw, Disco inferno and the Tired
+// Gallery strips of M4 C3's spectacle events (`docs/dev-guide.md` "Visual gallery and GPU budget"; one strip
+// `event-<id>` per event: announce, peak, aftermath): Duck parade, Hat rain, Cat paw, Disco inferno and the Tired
 // announcer, three frames each, plus a sheet of the eight hats. Pure data
 // (imported by scenes.ts, also from Node); gallery/spectacleRun.ts builds
 // them in the page with synthetic props driven through the real event

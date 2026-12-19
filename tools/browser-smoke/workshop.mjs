@@ -1,5 +1,4 @@
-// Browser smoke phase "workshop" (M4 A8; milestone-4-plan.md wave A
-// acceptance): open the world workshop from the start screen (headless, fake
+// Browser smoke phase "workshop" (M4 A8; `docs/dev-guide.md` "12. Browser smoke test"): open the world workshop from the start screen (headless, fake
 // pointer lock), wait for its live preview, change two sliders and the seed,
 // see the preview regenerate on the new code, press Save and check that the
 // copied code decodes to those sliders (ls-wasm under Node when the package is

@@ -17,7 +17,7 @@
 //!   state and ship type choice with its loadout preview (M2 wave C);
 //! - [`modes`]: mode state, lobby state and match results as JSON (M3);
 //! - [`probe`]: ray cast and ship-sized sphere sweep for the HUD's fit ring
-//!   (visual-quality-plan.md VQ1).
+//!   (`docs/architecture/renderer.md` "Camera, cockpit frame and fit ring (VQ1)").
 //!
 //! This file only converts to JavaScript types. Flat arrays keep the
 //! boundary cheap; their layouts are documented on each method and mirrored
@@ -1411,7 +1411,7 @@ impl Game {
         self.core.practice_shell(shell)
     }
 
-    /// Practice only (`?event=<id>`, M4 plan §3.1): forces the comedy event
+    /// Practice only (`?event=<id>`, `docs/architecture/moods-and-world.md` "Comedy director"): forces the comedy event
     /// `id` (an `eventIds()` entry) `delay_secs` from now, or as soon as the
     /// running one ended. Returns false online or for an unknown id.
     #[wasm_bindgen(js_name = practiceEvent)]

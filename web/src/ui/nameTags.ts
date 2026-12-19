@@ -12,7 +12,7 @@ import { sideCss } from "../game/sides.ts";
 export const NAME_TAG_RANGE = 90;
 /** Enemies further than this are not labelled (teammates always are, in range). */
 export const ENEMY_TAG_RANGE = 45;
-/** Monochrome levels (M4 B5, milestone-4-plan.md §3.4): grey enemies are labelled only this close, and only in sight. */
+/** Monochrome levels (M4 B5, `docs/architecture/renderer.md` "World effects (M4 B5)"): grey enemies are labelled only this close, and only in sight. */
 export const GREY_TAG_RANGE = 20;
 /** Pigmented ships are shown to everyone to this distance, through walls. */
 export const PIGMENT_TAG_RANGE = 160;

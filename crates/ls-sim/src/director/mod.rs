@@ -1,4 +1,4 @@
-//! The comedy director (`docs/milestone-4-plan.md` §3.1): a deterministic
+//! The comedy director (`docs/architecture/moods-and-world.md` "Comedy director"): a deterministic
 //! last stage of [`crate::World::step`] that rolls comedy events
 //! ([`crate::events`]) weighted by the effective Absurdity and the level's
 //! mood, telegraphs each one for 3 s, runs it and keeps the gaps.

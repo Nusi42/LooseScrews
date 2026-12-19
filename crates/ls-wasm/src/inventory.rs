@@ -1,5 +1,5 @@
 //! Carried weapons for the weapon HUD and weapon selection by key and cycle
-//! (M2 key scheme, `docs/milestone-2-plan.md`: 1-0 select carried primaries
+//! (M2 key scheme, `userDocs/player-manual.md`: 1-0 select carried primaries
 //! in design-doc order, the mouse wheel cycles primaries, X cycles
 //! secondaries, G uses the gadget).
 //!

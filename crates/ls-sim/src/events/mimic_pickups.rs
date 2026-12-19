@@ -1,4 +1,4 @@
-//! Mimic pickups (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Mimic pickups (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! `3 + players / 4` (at most 6) weapon or upgrade pickups become mimics
 //! for 20 s. The announce phase picks them (seeded; their spawn indices in

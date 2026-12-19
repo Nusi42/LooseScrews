@@ -1,4 +1,4 @@
-//! Paperweight: special secondary (M4, `docs/milestone-4-plan.md` §3.8 "Paperweight"). A
+//! Paperweight: special secondary (M4, `docs/architecture/moods-and-world.md` "The Paperweight"). A
 //! lobbed stone that stops where it lands and is a small gravity well for 6 s. Malus: it does
 //! not care who threw it. Lasting effect: when it expires, the debris it gathered fuses into a
 //! floating lump of weak rock.

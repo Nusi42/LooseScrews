@@ -1,4 +1,4 @@
-// Level hiccups (M4 C1, milestone-4-plan.md §3.2): for 15 s, every 3 s (plus
+// Level hiccups (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): for 15 s, every 3 s (plus
 // or minus 1, seeded) the level hiccups and lifts everything about 2 u along
 // its up. The hiccup ticks come from the core (`Game.eventFx` -> ls-sim
 // `level_hiccups::hiccup_ticks`), so the look lands on the server's tick:

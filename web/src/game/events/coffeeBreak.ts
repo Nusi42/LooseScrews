@@ -1,4 +1,4 @@
-// Gravity coffee break (M4 C1, milestone-4-plan.md §3.2): every gravity well
+// Gravity coffee break (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): every gravity well
 // switches off for 20 s (fading over 1 s). B5 dims the wells and stops their
 // swirl (game/worldFx.ts `coffeeDim`); debris drifts free in the sim. C1
 // gives every well its break:

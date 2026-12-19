@@ -1,4 +1,4 @@
-// Render quality presets (docs/visual-quality-plan.md §3): one object that
+// Render quality presets (docs/architecture/renderer.md "Quality presets"): one object that
 // every visual package adds its switches to. The renderer starts at "high"
 // and, unless `?quality=` forces a level, picks once after the first
 // AUTO_SECONDS of GPU-timed frames: the median GPU frame time against the

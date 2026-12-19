@@ -4,7 +4,7 @@
 //! Numbers: `data/weapons/eyeball.ron` (`params`: `turn_rate`, `roll_rate`; crater radius 2.0
 //! = 4 u diameter).
 //!
-//! Behaviour (M2 plan decision "Eyeball"):
+//! Behaviour (M2 decision "Eyeball"):
 //! - `fire` launches the missile with `proj_flags::CONTROLS_OWNER`: while it lives the world
 //!   gives the owner's ship no thrust and no look (it drifts: the malus), and the client shows
 //!   the missile's camera (wave C, from the replicated guided bit).

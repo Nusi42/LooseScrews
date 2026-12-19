@@ -1,5 +1,4 @@
-//! Scenario tests of the Paperweight (`docs/milestone-4-plan.md` §5 wave B,
-//! B7 acceptance).
+//! Scenario tests of the Paperweight (`docs/architecture/moods-and-world.md` "The Paperweight").
 
 use ls_math::terrain::{TerrainEdit, TerrainQuery, MATERIAL_WEAK};
 use ls_math::{Aabb, Vec3};

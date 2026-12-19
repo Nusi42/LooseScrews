@@ -1,4 +1,4 @@
-// Fit ring (visual-quality-plan.md VQ1): a thin ring around the crosshair
+// Fit ring (docs/architecture/renderer.md, VQ1): a thin ring around the crosshair
 // that shows the own hull's cross-section where it would first touch rock
 // flying straight ahead. ls-wasm sweeps the ship's sphere along the view
 // (`Game.sweepSphere`, measured like the simulation's collision) and casts

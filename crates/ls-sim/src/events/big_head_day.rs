@@ -1,4 +1,4 @@
-//! Big head day (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Big head day (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 15 s ship hit spheres against projectiles are `hit_scale` (3x)
 //! larger (`hit_radius_scale`); terrain collision, ramming, splash and

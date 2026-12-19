@@ -1,5 +1,5 @@
 //! Belt Up scenario tests (one or more per rule of
-//! `docs/milestone-4-plan.md` §3.8), a full 3-heat match with autopilots
+//! `docs/architecture/moods-and-world.md` "Belt Up"), a full 3-heat match with autopilots
 //! and the replay golden hash.
 
 use std::collections::BTreeMap;

@@ -1,4 +1,4 @@
-// Camera and scale cues per frame (visual-quality-plan.md VQ1): the field of
+// Camera and scale cues per frame (docs/architecture/renderer.md, VQ1): the field of
 // view from the view settings with the boost kick, the fit ring's probes
 // (one ray and one ship-sized sphere sweep in ls-wasm) and the cockpit hull
 // frame's state. main.ts and the visual gallery call it; the maths lives in

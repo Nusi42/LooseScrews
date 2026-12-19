@@ -1,4 +1,4 @@
-//! Regression test for M1 issue A (`docs/milestone-2-plan.md`, wave A1):
+//! Regression test for M1 issue A:
 //! on some random worlds bots never met, scored no hits and only painted,
 //! because their steering was purely local and could not find a way to
 //! enemies on the far side of a cave level.

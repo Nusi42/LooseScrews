@@ -1,5 +1,5 @@
-// The visitor events' looks, sounds and HUD (M4 C2, docs/milestone-4-plan.md
-// §3.2): Tax drone, Pizza delivery, Customer survey, Mimic pickups and
+// The visitor events' looks, sounds and HUD (M4 C2, `docs/architecture/renderer.md` "Event visitors (M4 C2)"):
+// Tax drone, Pizza delivery, Customer survey, Mimic pickups and
 // Gossip wall, one file each (taxDrone.ts, pizzaDelivery.ts,
 // customerSurvey.ts, mimicPickups.ts, gossipWall.ts). main.ts makes one
 // `VisitorVisuals` per game and calls `update` once a frame (before the

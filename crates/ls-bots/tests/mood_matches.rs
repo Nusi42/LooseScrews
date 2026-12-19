@@ -1,5 +1,4 @@
-//! Bots in moods (M4 package C5; `docs/milestone-4-plan.md` §5 C5 and its
-//! acceptance criteria):
+//! Bots in moods (M4 package C5; `docs/architecture/server.md` "Bots in moods (M4 package C5)"):
 //!
 //! - `absurdity_rotation`: a rotation of three matches (Team Brawl on a
 //!   monochrome level with pigment, Heist, Paint the Void) on worlds with

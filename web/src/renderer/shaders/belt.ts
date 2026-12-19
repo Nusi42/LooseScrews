@@ -1,4 +1,4 @@
-// Belt Up's world look (M4 C7, docs/milestone-4-plan.md §3.8 "Visuals"):
+// Belt Up's world look (M4 C7, `docs/architecture/renderer.md` "Belt Up (M4 C7)"):
 // one fullscreen pass drawn into the resolved HDR scene after the sky and
 // before the particles, additive, reading the scene depth (like modeFx.ts):
 //

@@ -70,7 +70,7 @@ pub const DEFAULT_ROTATION: [(&[&str], u8); 7] = [
 ];
 
 /// Largest player count of a default rotation entry: The Architect is
-/// played by 2-8 (M4 plan §3.5), the others by up to
+/// played by 2-8 (`docs/architecture/modes-and-lobby.md` "The modes as built"), the others by up to
 /// [`MAX_ENTRY_PLAYERS`].
 pub fn default_max_players(id: &str) -> u8 {
     match id {
@@ -118,7 +118,7 @@ pub struct SliderRanges {
 }
 
 impl SliderRanges {
-    /// Random classic worlds (M4 plan §3.3 "Playlists"): Enclosure and
+    /// Random classic worlds (`docs/architecture/moods-and-world.md` "Classic levels"): Enclosure and
     /// Density at their defaults, Verticality 20-80, Gravity Chaos 0-60,
     /// Palette 0-50 (monochrome only when an entry asks), Absurdity 10-60,
     /// Instability 10-60.
@@ -132,7 +132,7 @@ impl SliderRanges {
         instability: (10, 60),
     };
 
-    /// Random asteroid belts for Belt Up entries (M4 plan §3.8): Enclosure
+    /// Random asteroid belts for Belt Up entries (`docs/architecture/moods-and-world.md` "Belt Up"): Enclosure
     /// 30-70, Density 40-80, Verticality 30-70, Gravity Chaos 0-50, Palette
     /// 0-50, Absurdity 10-60, Instability 10-40.
     pub const BELT: SliderRanges = SliderRanges {

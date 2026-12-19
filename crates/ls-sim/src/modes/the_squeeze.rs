@@ -2,8 +2,8 @@
 //! boundary in phases (warning, then closing), crushing ships caught in
 //! them; last ship flying wins.
 //!
-//! Settings: `ruleset::TheSqueezeRules`. Design: `docs/milestone-3-plan.md`
-//! §3.2 and `docs/design/game-design-doc.md` (The Squeeze).
+//! Settings: `ruleset::TheSqueezeRules`. Design:
+//! `docs/design/game-design-doc.md` (The Squeeze).
 //!
 //! # The walls
 //!

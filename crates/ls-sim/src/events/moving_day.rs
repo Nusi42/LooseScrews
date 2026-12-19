@@ -1,4 +1,4 @@
-//! Moving day (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Moving day (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! Every pickup lying in the level (weapons, upgrades, gadgets; not scrap)
 //! moves to a new place: the pickup points are permuted in one cycle

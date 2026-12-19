@@ -1,4 +1,4 @@
-// Pigment on monochrome levels (M4; docs/milestone-4-plan.md §3.4).
+// Pigment on monochrome levels (M4; docs/architecture/contracts.md "Pigment").
 // Schema: `ls_sim::pigment::PigmentSettings`. Times in s.
 // A monochrome level (Palette 80+, or any Last Color Standing level) gets pigment pickups at its
 // pickup points as its rule set's `pigment_pickup` says (one per `players_per_pickup` players in

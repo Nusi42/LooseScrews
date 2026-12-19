@@ -3,7 +3,7 @@
 //! Lasting effect: scorch marks; hit metal glows hot for 10 s."
 //!
 //! Numbers: `data/weapons/scrap_laser.ron` (`damage` is the level 1 bolt, `damage_per_level`
-//! the extra share of it per upgrade level: 6 at level 1, 14 at level 6 per the M2 plan;
+//! the extra share of it per upgrade level: 6 at level 1, 14 at level 6 per the M2 decision;
 //! `params`: `hot_radius`, `hot_secs`). Upgrade pickups (`RuleSet::upgrade_pickups`) raise the
 //! level by one up to `max_level` (the framework's `collect_upgrade`).
 //!
@@ -321,7 +321,7 @@ mod tests {
 
     #[test]
     fn weak_at_level_one_strong_at_level_six() {
-        // M2 plan: level 1 bolt 6, level 6 bolt 14 (Tinker hull 100).
+        // M2 decision: level 1 bolt 6, level 6 bolt 14 (Tinker hull 100).
         let l1 = bolt_damage(1);
         let l6 = bolt_damage(6);
         assert!((l1 - 6.0).abs() < 1e-3, "level 1: {l1}");

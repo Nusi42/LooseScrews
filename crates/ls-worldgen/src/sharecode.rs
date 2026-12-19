@@ -374,7 +374,7 @@ mod tests {
         }
     }
 
-    /// Property test (M4 plan, A1): version 4 codes stay 26 symbols and
+    /// Property test: version 4 codes stay 26 symbols and
     /// round-trip every archetype and every value of every slider.
     #[test]
     fn version_4_codes_round_trip_every_archetype_and_slider_value() {

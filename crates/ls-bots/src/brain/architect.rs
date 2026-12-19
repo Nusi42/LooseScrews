@@ -1,4 +1,4 @@
-//! The Architect (M4 package C5; `docs/milestone-4-plan.md` §3.5): runner
+//! The Architect (M4 package C5; `docs/architecture/server.md` "Bots in moods (M4 package C5)"): runner
 //! and architect bots.
 //!
 //! - **Runners** fly a navigation route to the exit at the team 1 end,

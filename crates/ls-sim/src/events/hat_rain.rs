@@ -1,4 +1,4 @@
-//! Hat rain (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Hat rain (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 25 s, `24 + 2 per player` hats drift down along the level's `up`
 //! (`World::up`: they fall against it, also when Bored level turned it) at

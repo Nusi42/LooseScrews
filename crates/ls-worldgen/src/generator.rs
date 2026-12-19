@@ -45,7 +45,7 @@ pub const WALL_THICKNESS: f32 = 2.0;
 pub const DEFAULT_SIZE_CHUNKS: [i32; 3] = [8, 4, 8];
 /// The five classic level boxes in chunks, by Verticality: 0-19, 20-39,
 /// 40-59, 60-79, 80-100 (flat and wide to tall and narrow, about the same
-/// chunk count; M4 plan §3.3). The team axis is x in every shape.
+/// chunk count; `docs/architecture/moods-and-world.md` "Classic levels"). The team axis is x in every shape.
 pub const BOX_SHAPES: [[i32; 3]; 5] = [[10, 2, 10], [9, 3, 9], [8, 4, 8], [7, 5, 7], [6, 7, 6]];
 /// The asteroid belt's level box in chunks (320 x 96 x 320 u).
 pub const BELT_SIZE_CHUNKS: [i32; 3] = [10, 3, 10];

@@ -1,5 +1,5 @@
 //! The asteroid belt level archetype ([`Archetype::Belt`], generator version
-//! 4; M4 plan §3.8): a flat ring of static voxel asteroids around an open
+//! 4; `docs/architecture/moods-and-world.md` "Asteroid belts"): a flat ring of static voxel asteroids around an open
 //! centre, built for the racing mode Belt Up.
 //!
 //! # Layout
@@ -809,7 +809,7 @@ mod tests {
         }
     }
 
-    /// M4 plan A1: the generator field at 10 000 random points equals the
+    /// Symmetry: the generator field at 10 000 random points equals the
     /// field at the point rotated by every multiple of 45 degrees and
     /// mirrored in the belt plane, within 1e-4 u.
     #[test]

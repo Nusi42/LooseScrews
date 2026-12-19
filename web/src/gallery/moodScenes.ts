@@ -1,5 +1,5 @@
-// Gallery scenes of M4 B5's world visuals (docs/milestone-4-plan.md §5 wave
-// B, "B5"): gravity wells close up, with debris and lensing; a cave-in's
+// Gallery scenes of M4 B5's world visuals (`docs/dev-guide.md` "Visual gallery and GPU budget"):
+// gravity wells close up, with debris and lensing; a cave-in's
 // warning and its rubble; pigment pickups and pigmented against grey ships
 // in a Palette 90 ink level; the four moods; and three frames of the Bored
 // level turning the sky. Pure data (imported by scenes.ts, also from Node);

@@ -1,5 +1,5 @@
 // Duel rule set: Team Brawl free-for-all, first to 10 kills or 5 minutes (the default of a
-// duel challenge, docs/milestone-3-plan.md, section 3.1). Schema: `ls_sim::RuleSet`; weapons and gadgets
+// duel challenge, docs/architecture/modes-and-lobby.md, Duels). Schema: `ls_sim::RuleSet`; weapons and gadgets
 // not listed are Banned. Arsenal as Team Brawl's.
 RuleSet(
     name: "Duel",

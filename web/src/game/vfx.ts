@@ -1,4 +1,4 @@
-// Visual effects driven by the game (visual-quality-plan.md VQ5): turns what
+// Visual effects driven by the game (docs/architecture/renderer.md "Effect library (VQ5)"): turns what
 // happens each frame into particles through the effect library
 // (vfxLibrary.ts) and the renderer's ParticleSystem.
 //

@@ -1,4 +1,4 @@
-// Wrong genre (M4 C1, milestone-4-plan.md §3.2): for 10 s every ship is
+// Wrong genre (M4 C1, `docs/architecture/renderer.md` "Comedy event visuals (M4 C1)"): for 10 s every ship is
 // locked to the plane through its position perpendicular to z, facing +x or
 // -x; shots fly in the plane and hit ships by their x/y distance. The client
 // turns the match into a side-scroller from the 80s:

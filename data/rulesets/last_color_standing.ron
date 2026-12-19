@@ -1,6 +1,6 @@
 // Default rule set for Last Color Standing: free-for-all on a monochrome level.
 // Schema: `ls_sim::RuleSet` (rule set v2). Weapons and gadgets not listed are Banned.
-// Mode rules (docs/milestone-3-plan.md section 3.2): every player starts with 100 colour;
+// Mode rules (crates/ls-sim/src/modes/last_color_standing.rs): every player starts with 100 colour;
 // each death drains 34 (three deaths drain it fully), damage alone does not; at 0 colour
 // a player is out and spectates; after 8 minutes every remaining player loses 1 colour
 // per 2 s, so the match always ends; the last player with any colour wins.

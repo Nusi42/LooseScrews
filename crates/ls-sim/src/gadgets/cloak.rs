@@ -1,4 +1,4 @@
-//! Cloak (design doc, Gadgets; M2 plan): enemies do not receive a cloaked
+//! Cloak (design doc, Gadgets; M2 decision): enemies do not receive a cloaked
 //! ship in snapshots unless they are within `reveal_distance` (6 u) or the
 //! ship fired in the last `reveal_after_fire_secs` (0.5 s). Teammates always
 //! see it (clients draw a shimmer). Malus: the framework drains energy 3x

@@ -1,4 +1,4 @@
-//! Bored level (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Bored level (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! The level's "up" turns `turn_degrees` (90) about a seeded axis
 //! perpendicular to the current up over `turn_secs` (5 s, eased) and stays

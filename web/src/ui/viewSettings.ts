@@ -1,4 +1,4 @@
-// View settings (visual-quality-plan.md VQ1): horizontal field of view, the
+// View settings (docs/architecture/renderer.md, VQ1): horizontal field of view, the
 // cockpit hull frame and the fit ring. Stored per browser in localStorage
 // (every access in try/catch: private windows and blocked storage just
 // forget them). The start screen shows the controls (`viewSettingsHtml`,

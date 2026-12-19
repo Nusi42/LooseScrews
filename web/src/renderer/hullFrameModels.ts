@@ -1,4 +1,4 @@
-// Cockpit hull frames (visual-quality-plan.md VQ1): what the pilot sees of
+// Cockpit hull frames (docs/architecture/renderer.md, VQ1): what the pilot sees of
 // the own ship, one per ship type, built with the VQ4 modelling kit and drawn
 // by hullFrame.ts in view space (camera at the origin, forward -Z, up +Y,
 // right +X; 1 u = one ship length at the Tinker's radius).

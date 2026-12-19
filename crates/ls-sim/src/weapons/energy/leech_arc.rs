@@ -1,7 +1,7 @@
 //! Leech Arc: energy primary. Design doc: "Short arc (12 u) that locks the nearest target and
 //! drains its energy into yours. Malus: useless beyond 12 u. Lasting effect: surfaces stay
 //! charged for 15 s and drain energy from ships that scrape them." The only instant weapon
-//! (M2 plan): no projectile.
+//! (M2 decision): no projectile.
 //!
 //! Numbers: `data/weapons/leech_arc.ron` (`damage`, `knockback` per arc; `params`: `range`,
 //! `lock_half_angle_deg`, `lock_keep_half_angle_deg`, `drain_per_arc`, `beam_every`,

@@ -1,5 +1,5 @@
 //! The process-wide navigation grid cache on a real level
-//! (`docs/milestone-3-plan.md`, package A5):
+//! (`docs/architecture/server.md`, ls-bots):
 //!
 //! - the bots of one match share one grid build (counter);
 //! - navigation CPU per bot for 8 bots on one world is at least 5x lower

@@ -91,7 +91,7 @@ pub enum ReplicatedKind {
     Ghost = 7,
     DustCloud = 8,
     Marker = 9,
-    // Protocol 6 (M4; append only, `docs/milestone-4-plan.md` §3.1-§3.8).
+    // Protocol 6 (M4; append only, `docs/architecture/netcode.md` "Protocol 6: moods, The Architect, Belt Up").
     /// A pigment pickup on a monochrome level (M4; state `[splash, side, 0, 0]`).
     PigmentPickup = 10,
     /// Event drone; `state[0]` = drone role (0 tax, 1 pizza, 2 survey).

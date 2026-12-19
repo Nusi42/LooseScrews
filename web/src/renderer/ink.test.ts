@@ -26,7 +26,7 @@ import { TERRAIN_WGSL } from "./shaders/terrain.ts";
 
 const close = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
 
-test("Palette steps (milestone-4-plan.md §3.3): desaturate to 50 %, then ink, then monochrome from 80", () => {
+test("Palette steps (`docs/architecture/renderer.md` 'Ink look (Palette, M4 A7)'): desaturate to 50 %, then ink, then monochrome from 80", () => {
   // 0-49: no ink, saturation 1 -> 0.5.
   for (let p = 0; p < INK_PALETTE; p++) {
     assert.deepEqual(inkForPalette(p), NO_INK, `palette ${p}`);

@@ -1,4 +1,4 @@
-//! Level hiccups (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Level hiccups (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 15 s, every `interval_secs` (3 s) plus or minus `jitter_secs` (1 s,
 //! seeded) the level hiccups: ships, debris and projectiles in flight

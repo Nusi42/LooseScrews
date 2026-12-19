@@ -115,7 +115,7 @@ pub struct ScrapPickupRule {
     pub amount: f32,
 }
 
-/// Pigment pickups on monochrome levels (`docs/milestone-4-plan.md` §3.4):
+/// Pigment pickups on monochrome levels (`docs/architecture/contracts.md` "Pigment"):
 /// one per `players_per_pickup` players, at least `min_on_map`; Last Color
 /// Standing uses them to restore colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -417,7 +417,7 @@ mode_settings! {
 
 mode_settings! {
     /// Belt Up: a race of 2-8 ships around an asteroid belt, one lap through
-    /// 8 gates and a dive to the EXIT, over several heats (M4 plan §3.8).
+    /// 8 gates and a dive to the EXIT, over several heats (`docs/architecture/moods-and-world.md` "Belt Up").
     BeltUpRules {
         /// 0 (free-for-all only).
         teams: u8 = 0, steps 1, bits 3;

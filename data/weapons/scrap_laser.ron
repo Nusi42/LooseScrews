@@ -9,7 +9,7 @@ WeaponDef(
     slot: Primary,
     speed: 30.0,
     lifetime_secs: 3.0,
-    // M2 plan: level 1 bolt 6, level 6 bolt 14 (Tinker hull 100).
+    // M2 decision: level 1 bolt 6, level 6 bolt 14 (Tinker hull 100).
     damage: 6.0,
     fire_interval_secs: 0.25,
     cost: Energy(3.0),

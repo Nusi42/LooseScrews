@@ -1,4 +1,4 @@
-//! M4 B2 acceptance (`docs/milestone-4-plan.md` §5 wave B, B1-B3): each
+//! M4 B2 acceptance (`docs/architecture/moods-and-world.md` "Tests and evidence", B1-B3): each
 //! visitor event (Tax drone, Pizza delivery, Customer survey, Mimic
 //! pickups, Gossip wall) forced in a `Room` on a generated level with 4
 //! `ClientSession`s over `MemoryTransport` with latency (one link lossy):

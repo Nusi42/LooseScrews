@@ -2,7 +2,7 @@
 //! (`World::mode_view`) -> [`ls_net::NetModeState`] and
 //! `ls_sim::MatchResults` (`World::results`) -> [`ls_net::MatchResultsMsg`].
 //! Everything here is mode-agnostic: the room and the client only see the
-//! generic view (`docs/milestone-3-plan.md` §3.1).
+//! generic view (`docs/architecture/modes-and-lobby.md` "Mode framework").
 
 use ls_net::mode::NONE;
 use ls_net::{

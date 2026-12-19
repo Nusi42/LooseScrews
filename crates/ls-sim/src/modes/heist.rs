@@ -2,7 +2,7 @@
 //! extraction zone; the carrier cannot boost. 2 teams, or free-for-all for
 //! few players (`teams: 0`).
 //!
-//! Settings: `ruleset::HeistRules`. Design: `docs/milestone-3-plan.md` §3.2.
+//! Settings: `ruleset::HeistRules`. Design: `docs/architecture/modes-and-lobby.md` "The modes as built".
 //!
 //! Status: implemented.
 //!

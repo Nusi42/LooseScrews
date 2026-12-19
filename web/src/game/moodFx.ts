@@ -1,4 +1,4 @@
-// Mood presentation (M4 B5; docs/milestone-4-plan.md §3.1 "Moods"): the
+// Mood presentation (M4 B5; `docs/architecture/renderer.md` "World effects (M4 B5)"): the
 // level has one of four moods (calm, bored, grumpy, giddy) that drifts
 // every 60-90 s (the comedy director, replicated in the mood view). The mood
 // has no gameplay effect; it shows as

@@ -1,4 +1,4 @@
-//! Duck parade (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Duck parade (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! Five giant rubber ducks (3.5 u) drift in a convoy along a network route
 //! from one end of the level to the other at 5 u/s (45 s at most). They

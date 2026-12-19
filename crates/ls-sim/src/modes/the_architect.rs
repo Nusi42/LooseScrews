@@ -1,4 +1,4 @@
-//! The Architect (M4; `docs/milestone-4-plan.md` §3.5): one architect
+//! The Architect (M4; `docs/architecture/moods-and-world.md` "The Architect"): one architect
 //! without a ship moves the world sliders live inside regions (strokes,
 //! paid from a budget) against the runners, who must reach the exit gate at
 //! the far end of the level. A match is `min(players, max_rounds)` rounds;

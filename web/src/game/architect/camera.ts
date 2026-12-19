@@ -1,4 +1,4 @@
-// The architect's god camera (M4 C4, milestone-4-plan.md §3.5): no ship,
+// The architect's god camera (M4 C4, `docs/architecture/renderer.md` "The Architect (M4 C4)"): no ship,
 // two views.
 // - Free flight: 6DOF like the spectator camera (WASD, Space/C, Q/E roll,
 //   mouse look, Shift fast), faster, through rock, kept near the level box.

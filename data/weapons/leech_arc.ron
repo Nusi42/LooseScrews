@@ -1,6 +1,6 @@
 // Leech Arc: energy primary. Short arc (12 u) that locks the nearest target and drains its
 // energy into yours. Malus: useless beyond 12 u. Lasting effect: surfaces stay charged for 15
-// s and drain energy from ships that scrape them. The only instant weapon (M2 plan): no
+// s and drain energy from ships that scrape them. The only instant weapon (M2 decision): no
 // projectile; `speed` and `lifetime_secs` only describe the arc's reach for tools that read them.
 // Behaviour: crates/ls-sim/src/weapons/energy/leech_arc.rs.
 // `params` are read by the weapon module (`WeaponDef::param`); numbers are tuning starting points.
@@ -36,7 +36,7 @@ WeaponDef(
         "ground_reach": 3.0,
         "charged_radius": 1.0,
         "charged_secs": 15.0,
-        // Read by the framework: energy/s drained from ships scraping charged rock (M2 plan: 5).
+        // Read by the framework: energy/s drained from ships scraping charged rock (M2 decision: 5).
         "charged_drain_per_sec": 5.0,
     },
 )

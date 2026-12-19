@@ -1,4 +1,4 @@
-// The Architect's HUD (M4 C4, milestone-4-plan.md §3.5): for the round's
+// The Architect's HUD (M4 C4, `docs/architecture/renderer.md` "The Architect (M4 C4)"): for the round's
 // architect a drafting-table dock (the budget bar with what the armed stroke
 // costs, eight stroke cards on keys 1-8 with their states), the reticle
 // readout under the crosshair (stroke, size, why it cannot go there), the

@@ -1,5 +1,5 @@
 /**
- * `?event=<id>` (M4 plan §3.1): forces comedy events in offline practice,
+ * `?event=<id>` (`docs/architecture/moods-and-world.md` "Comedy director"): forces comedy events in offline practice,
  * for looking at an event without waiting for the director, for the
  * gallery's live strips and the browser smoke's moods phase.
  *

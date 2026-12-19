@@ -1,4 +1,4 @@
-//! M4 B3 acceptance (`docs/milestone-4-plan.md` §5 wave B): Cat paw's claw
+//! M4 B3 acceptance (`docs/architecture/moods-and-world.md` "Tests and evidence"): Cat paw's claw
 //! grooves stay within the client's remesh budget. On 8 generated levels a
 //! group of four ships waits by the wall nearest the first spawn, the paw
 //! swipes it, and a client terrain applies the server's edits as they come

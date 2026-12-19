@@ -293,7 +293,7 @@ const num = (v) => (v === undefined ? Number.NaN : Number(v));
 export const QUICK_ENTRIES = [
   ["team_brawl", {}],
   // All five phases close inside the match: 3 s, then 5 x (3 s warning + 12 s close); phase 1 moves the
-  // wall about 6 u/s (2.5x the default rule set: faster walls make bots mispredict, see the M3 plan).
+  // wall about 6 u/s (2.5x the default rule set: faster walls make bots mispredict at the moving shell).
   ["squeeze", { first_phase_secs: 3, warn_secs: 3, close_secs: 12, match_secs: "+60" }],
   ["paint_the_void", {}],
   ["hot_reactor", {}],

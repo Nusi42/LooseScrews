@@ -1,5 +1,5 @@
 // Props of M4 C3's spectacle events, built with the VQ4 modelling kit
-// (milestone-4-plan.md §3.2, wave C "C3"): the giant rubber duck (Duck
+// (`docs/architecture/renderer.md` "Event visuals: the spectacles (M4 C3)"): the giant rubber duck (Duck
 // parade), eight hats (Hat rain), the cat paw with its arm and claws (Cat
 // paw), the mirror ball and its chain (Disco inferno) and a light-trail
 // segment. Materials are spectacleShading.ts's parts: glossy rubber, fur,

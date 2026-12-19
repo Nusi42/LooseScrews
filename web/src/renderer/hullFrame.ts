@@ -1,4 +1,4 @@
-// Cockpit hull frame (visual-quality-plan.md VQ1): the own ship's nose,
+// Cockpit hull frame (docs/architecture/renderer.md, VQ1): the own ship's nose,
 // side parts and canopy pillars (hullFrameModels.ts) drawn in view space at
 // the end of the scene pass, so they move with the camera. It is lit by the
 // scene (sun, ambient, headlight, VQ4 materials via `shade_model`) at its

@@ -374,7 +374,7 @@ pub struct BrainConfig {
     pub race_line: RaceLineChoice,
 }
 
-/// The Paint Thrower colour cycle button (M2 plan: the V key cycles red
+/// The Paint Thrower colour cycle button (M2 decision: the V key cycles red
 /// bouncy, blue slippery, yellow sticky): `Buttons::WEAPON_MODE` ("weapon
 /// mode of the selected primary", acting on the press edge). Bots press it
 /// for single ticks.

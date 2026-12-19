@@ -9,7 +9,7 @@
 //! [`simulate_movement`] is a pure function of ship, input, tuning and terrain, so
 //! the client can run the exact same code for prediction.
 //!
-//! Paint Thrower colours (M2 plan) change the contact response, read from
+//! Paint Thrower colours (M2 decision) change the contact response, read from
 //! the terrain's paint (`TerrainQuery::paint_colors_near`): red paint is
 //! bouncy (walls hit at `paint_bounce_restitution`), blue paint is slippery
 //! (no damping while touching it, and a wall hit keeps the ship's speed,
@@ -1161,7 +1161,7 @@ mod tests {
         }
     }
 
-    /// M2 plan: charged surfaces drain 5 energy/s from ships scraping them
+    /// M2 decision: charged surfaces drain 5 energy/s from ships scraping them
     /// (on top of the normal regen); ships in open space are not drained.
     #[test]
     fn scraping_a_charged_surface_drains_five_energy_per_second() {
@@ -1259,7 +1259,7 @@ mod tests {
         s
     }
 
-    /// M2 plan: red paint is bouncy (ships rebound at 0.9 restitution),
+    /// M2 decision: red paint is bouncy (ships rebound at 0.9 restitution),
     /// plain paint and bare rock are not.
     #[test]
     fn red_paint_bounces_ships_off() {
@@ -1297,7 +1297,7 @@ mod tests {
         assert_eq!(t.paint_bounce_restitution, 0.9);
     }
 
-    /// M2 plan: blue paint is slippery: no wall friction (a ship gliding
+    /// M2 decision: blue paint is slippery: no wall friction (a ship gliding
     /// over it keeps its speed without input) and a glancing hit keeps the
     /// speed, turned along the wall.
     #[test]
@@ -1349,7 +1349,7 @@ mod tests {
         assert!(vy.abs() < 1e-3, "no bounce: {vy}");
     }
 
-    /// M2 plan: yellow paint is sticky: ships touching it drop to 40% of
+    /// M2 decision: yellow paint is sticky: ships touching it drop to 40% of
     /// their speed caps at once, and cannot thrust faster.
     #[test]
     fn yellow_paint_is_sticky() {

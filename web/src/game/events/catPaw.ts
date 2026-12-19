@@ -1,4 +1,4 @@
-// Cat paw (M4 C3; milestone-4-plan.md §3.2): a giant cat reaches into the
+// Cat paw (M4 C3; `docs/architecture/renderer.md` "Event visuals: the spectacles (M4 C3)"): a giant cat reaches into the
 // level (sim: B3's events/cat_paw.rs, one `ReplicatedKind::CatPaw` prop,
 // posed every tick: fingers along local -Z, sweep direction +X, claws toward
 // local -Y / +Y / +Z by claw mode; state [phase 0 tell, 1 reach, 2 sweep,

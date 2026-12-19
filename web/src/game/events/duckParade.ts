@@ -1,4 +1,4 @@
-// Duck parade (M4 C3; milestone-4-plan.md §3.2): five giant glossy rubber
+// Duck parade (M4 C3; `docs/architecture/renderer.md` "Event visuals: the spectacles (M4 C3)"): five giant glossy rubber
 // ducks waddle in a convoy along the level's network (sim: B3's
 // events/duck_parade.rs, `ReplicatedKind::Duck` props, state [index,
 // clearance in tenths of a unit]). The client makes them alive:

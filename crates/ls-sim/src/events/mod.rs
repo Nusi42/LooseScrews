@@ -5,7 +5,7 @@
 //!
 //! The comedy director ([`crate::director`]) decides when an event runs and
 //! calls its lifecycle hooks; the world consults the effect hooks of the
-//! running event (see `docs/milestone-4-plan.md` §3.1):
+//! running event (see `docs/architecture/moods-and-world.md` "Events"):
 //!
 //! | Hook | When | Context |
 //! | --- | --- | --- |

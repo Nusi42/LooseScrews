@@ -1,5 +1,4 @@
-//! Racing lines for Belt Up (M4 package C5; `docs/milestone-4-plan.md`
-//! §3.8 "Bots").
+//! Racing lines for Belt Up (M4 package C5; `docs/architecture/server.md` "Bots in moods (M4 package C5)").
 //!
 //! The planner lays a lattice over the course of start slot 0: stations
 //! every [`STATION_DEG`] degrees of azimuth from the slot (3 degrees past
@@ -61,7 +60,7 @@ pub const NODE_CLEARANCE: f32 = 1.6;
 /// Free space along a link (u).
 pub const EDGE_CLEARANCE: f32 = 1.2;
 /// Degrees from a gate to its start slot (the slots sit 3 degrees past
-/// their gate, `docs/milestone-4-plan.md` §3.8).
+/// their gate, `docs/architecture/contracts.md` "Belt Up race").
 const SLOT_DEG: f32 = 3.0;
 /// Stations at the start and the end of a lap in which the open line may
 /// still be in the belt (leaving the slot, joining the dive lane).
@@ -645,7 +644,7 @@ impl Lattice {
     /// whose dose to the finish stays within `budget` hull: the lowest
     /// radiation weight from `min_weight` up that fits (bisected), else the
     /// safest line. The weight falls while the racer has hull to spare and
-    /// rises when it is short (`docs/milestone-4-plan.md` §3.8 "Bots").
+    /// rises when it is short (`docs/architecture/server.md` "Bots in moods (M4 package C5)").
     pub fn plan_budget(
         &self,
         budget: f32,

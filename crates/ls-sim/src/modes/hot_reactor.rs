@@ -2,8 +2,8 @@
 //! loses a life; the fuse runs faster the more ships are near it; the last
 //! player with lives wins.
 //!
-//! Settings: `ruleset::HotReactorRules`. Design: `docs/milestone-3-plan.md`
-//! §3.2 (Hot Reactor: passing, fuse).
+//! Settings: `ruleset::HotReactorRules`. Design: `docs/architecture/modes-and-lobby.md`
+//! "The modes as built" and the gap decisions below.
 //!
 //! Rules as built:
 //! - Free-for-all only. Every player has `lives` (3); a life is lost only

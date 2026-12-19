@@ -1,4 +1,4 @@
-// Procedural particle sprite atlas (visual-quality-plan.md VQ5), baked once at
+// Procedural particle sprite atlas (docs/architecture/renderer.md, VQ5), baked once at
 // start-up on the CPU into an rg8unorm 2D texture array with a full mip chain
 // (no aliasing when sprites shrink to a few pixels).
 //

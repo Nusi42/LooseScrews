@@ -1,4 +1,4 @@
-// Per-world atmosphere (docs/visual-quality-plan.md VQ7): everything the sky,
+// Per-world atmosphere (docs/architecture/renderer.md, VQ7): everything the sky,
 // the fog and the colour grade need, derived from the world's share code.
 // Pure data and maths (Node unit tests: atmosphere.test.ts); sky.ts turns an
 // Atmosphere into GPU state.
@@ -12,7 +12,7 @@
 // - The seed picks the sky (nebula palette, sun, planet, galactic band), so a
 //   share code always shows the same sky.
 // - The Palette slider (game design doc: "Full color" .. "black-and-white ink
-//   style, via desaturated"; milestone-4-plan.md §3.3) lowers the grade's
+//   style, via desaturated"; `docs/architecture/renderer.md` "Ink look (Palette, M4 A7)") lowers the grade's
 //   saturation to 50 % at 49, fades the ink look in from 50 and makes a
 //   monochrome ink level from 80 (ink.ts `inkForPalette`).
 //

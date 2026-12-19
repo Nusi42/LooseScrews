@@ -1,5 +1,4 @@
-// Gallery scenes of The Architect's client (M4 C4, milestone-4-plan.md
-// wave C): the architect's free-flight view with the stroke dock and a
+// Gallery scenes of The Architect's client (M4 C4, `docs/dev-guide.md` "Visual gallery and GPU budget"): the architect's free-flight view with the stroke dock and a
 // placement preview, the map view with the cut, the stroke wheel and the
 // slider panel; three-frame strips (tell, peak, aftermath) of a rock stroke,
 // the Palette ink blackout and the Absurdity+ event pop as runners see them;

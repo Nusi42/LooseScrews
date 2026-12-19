@@ -1,5 +1,4 @@
-//! Belt Up with racing bots (M4 package C5; `docs/milestone-4-plan.md` §3.8
-//! and the C5 acceptance criteria):
+//! Belt Up with racing bots (M4 package C5; `docs/architecture/server.md` "Bots in moods (M4 package C5)"):
 //!
 //! - `race_full_match`: 8 racing bots (all three personalities) play a full
 //!   3-heat match of the built-in Belt Up rule set on a generated belt: a

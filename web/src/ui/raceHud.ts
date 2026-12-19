@@ -1,4 +1,4 @@
-// Belt Up's race HUD (M4 C7, docs/milestone-4-plan.md §3.8 "HUD"):
+// Belt Up's race HUD (M4 C7, `docs/architecture/renderer.md` "Belt Up (M4 C7)"):
 // - the start lights (five red lamps coming on, all out: "BELT UP!");
 // - the position card: place of the field (P3/6), heat and points, the race
 //   clock, the gaps to the racer ahead and behind in seconds (their course

@@ -361,6 +361,6 @@ fn mine_shaft_corners_are_sharp() {
     // mines. Version 4 mines (Verticality 50: more vertical shafts) add
     // shaft/tunnel junction corners a cell apart, where the plane solve falls
     // back to the snapped vertex: p95 0.041 u at the wave A merge. Open item
-    // (M4 plan, A2 as built); the bound keeps the 10x gain from regressing.
+    // (M4); the bound keeps the 10x gain from regressing.
     assert!(p95 <= 0.045, "corner error p95 {p95} u");
 }

@@ -1,4 +1,4 @@
-// Instability: weaker rock and cave-ins (M4; docs/milestone-4-plan.md §3.3 "Instability").
+// Instability: weaker rock and cave-ins (M4; docs/architecture/contracts.md "Instability").
 // Schema: `ls_sim::instability::InstabilitySettings`. Lengths in u, volumes in u^3, times in s.
 // Every crater's radius grows by 1 + crater_scale_at_100 * instability / 100 (exactly 1 at 0).
 // Craters add strain (sphere volume x material factor) to their 16 u cell; strain decays per

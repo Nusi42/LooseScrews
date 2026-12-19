@@ -1,5 +1,5 @@
-//! The Belt Up replay golden (M4 plan §4: "a Belt Up replay: one full heat
-//! on a belt world with bumps and a respawn") and the test belt it runs on.
+//! The Belt Up replay golden (one full heat on a belt world with bumps and
+//! a respawn; `docs/architecture/determinism.md` "Milestone 4 record") and the test belt it runs on.
 //!
 //! [`test_belt`] is a full-size belt (the §3.8 radii, 12 u half thickness)
 //! in a 320 x 96 x 320 u box, with voxel-free asteroids as rock spheres off

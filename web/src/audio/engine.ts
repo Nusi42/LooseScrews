@@ -1,4 +1,4 @@
-// WebAudio engine (M4 A6, milestone-4-plan.md §3.7).
+// WebAudio engine (M4 A6, `docs/architecture/audio.md` "Engine").
 //
 // - Silent until the first user gesture: no AudioContext exists before the
 //   page has seen a click, key or touch (browsers would refuse to start it

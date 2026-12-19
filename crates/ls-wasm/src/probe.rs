@@ -1,4 +1,4 @@
-//! Terrain probes for the client's scale cues (visual-quality-plan.md VQ1):
+//! Terrain probes for the client's scale cues (`docs/architecture/renderer.md`, VQ1):
 //! a plain ray cast (what the crosshair points at) and a sphere sweep (how
 //! far the own ship can fly straight ahead before its hull touches rock).
 //! The HUD's fit ring draws the ship's cross-section at the sweep's contact

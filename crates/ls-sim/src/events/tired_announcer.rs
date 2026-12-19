@@ -1,4 +1,4 @@
-//! Tired announcer (comedy event; `docs/milestone-4-plan.md` §3.2).
+//! Tired announcer (comedy event; `docs/architecture/moods-and-world.md` "Event rules as built").
 //!
 //! For 30 s every kill plays a 3 s kill-cam for everyone (picture in
 //! picture, the killer's view from the client's buffered snapshots)

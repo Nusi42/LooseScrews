@@ -6,3 +6,4 @@
 - [Review pages](review-pages.md) — commentable HTML pages instead of local md; screenshots after each milestone and wave
 - [First impression visuals](first-impression-visuals.md) — visual quality bar: modern look, rich effects, correct FOV and scale
 - [Disk hygiene](disk-hygiene.md) — packages build into target/pkg; clean win2+ target/ after each green wave
+- [No OS config changes](no-os-config-changes.md) — ask before scheduled tasks, services, registry, global settings

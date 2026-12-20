@@ -19,12 +19,16 @@ local configuration it builds, tests and commits normally. The maintainer works 
 
 | Folder | Branch | Use |
 | --- | --- | --- |
-| `<work root>/loosescrews.win1` | `WIN1` | integration, full CI, project memory, CodeGraph index |
+| `<work root>/loosescrews.win1` | `WIN1` | integration, full CI, project memory |
 | `<work root>/loosescrews.win2`, `.win3`, … | `WIN2`, `WIN3`, … | one per parallel change |
 
 The tooling takes the folder prefix from the current checkout's name (the part before
 `.win<N>`, default `loosescrews`), the work root from its parent folder and the master from its
 `origin` remote. Folders created under an earlier prefix keep working.
+
+Every work folder keeps its own CodeGraph index in the gitignored `.codegraph/` (`codegraph init -y`
+once per folder; `clean` keeps it). The index follows edits only while a CodeGraph server runs in
+that folder: run `codegraph sync` there after a clean or rebase.
 
 **Checkout role.** A checkout is the master when the gitignored `.env.local` at its root
 contains `LS_CHECKOUT_ROLE=master`; the environment variable `LS_CHECKOUT_ROLE` overrides the

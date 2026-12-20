@@ -82,7 +82,8 @@ that is published is the same tree that is being built and edited.
     `DEFAULT_BIND` for real hosting and the dual-stack WebTransport path. This stops Windows
     from asking to allow every new hashed test binary in the firewall.
 - **Memory and index:** project memory (`.claude/memory/`) is edited in win1 and reaches the
-  master through `main`. `codegraph init` runs in win1.
+  master through `main`. Every work folder holds its own CodeGraph index (`codegraph init`
+  once per folder).
 - **Handoff:** the project memory `.claude/memory/next-steps.md` (first line of `MEMORY.md`, so
   every new session loads it) is the committed state of every open change, the open questions
   and the next action. It is updated after every step and reaches the master through `main`.

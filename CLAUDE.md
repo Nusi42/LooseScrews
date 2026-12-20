@@ -14,7 +14,7 @@
 
 ## Where you work
 - The master checkout `<master>` holds `main` and only receives pushes and `git merge --ff-only WIN1`; it pushes `main` to `<public remote>`. Never edit, build, test, npm or commit there: its role is set in the gitignored `.env.local` (`LS_CHECKOUT_ROLE=master`, `node tools/work-folders.mjs guard-master`) and the guards refuse. The maintainer's session runs in it and drives the work folders by absolute path (`cd <work folder> && ...` per command)
-- Work folders: `<work root>/loosescrews.win1` (branch `WIN1`, the lead: integration, full CI, notes, CodeGraph index); `loosescrews.win2`+ (`WIN2`+, one per parallel work package). Without `.env.local` a plain clone builds, tests and commits normally. Setup, day-to-day commands, hooks and guards: `docs/dev-guide.md` "Work folders", `docs/adr/0001-master-repo-and-work-folders.md`
+- Work folders: `<work root>/loosescrews.win1` (branch `WIN1`, the lead: integration, full CI, notes); `loosescrews.win2`+ (`WIN2`+, one per parallel work package). Without `.env.local` a plain clone builds, tests and commits normally. Setup, day-to-day commands, hooks and guards: `docs/dev-guide.md` "Work folders", `docs/adr/0001-master-repo-and-work-folders.md`
 - Claude's post-edit hook (`tools/post-edit.mjs`) is a small loader: it runs the edited file's checkout's own `tools/lib/after-edit.mjs`, which strips `originSessionId`, `modified` and `node_type` from notes' front matter, runs the per-file checks and reports findings (exit 2)
 
 ## If you are the lead
@@ -22,7 +22,7 @@
 - On resume: `node tools/work-folders.mjs status`; a work folder with uncommitted package work belongs to an interrupted package — finish it from its diff, never `git reset` it; agents and workflows of an earlier session are gone, so restart unfinished ones from next-steps.md
 - Start: read `.claude/memory/next-steps.md`; `git -C <win1> fetch`; check the `WINn` branches
 - Integrate in win1 by rebasing, never with a merge commit (`docs/adr/0005-linear-history.md`; pre-push refuses merge commits): `git fetch && git switch -C integrate origin/WINn && git rebase WIN1 && git switch WIN1 && git merge --ff-only integrate`, run `pwsh tools/ci.ps1` there; only when green: `git push origin WIN1`, then `git -C <master> merge --ff-only WIN1`. `main` is always green. Publish only when the maintainer says so, from the master: `git -C <master> push github main` (the master pushes only `main` and release tags; work folders cannot push there)
-- CodeGraph's index lives in the win1 work folder's `.codegraph` (the master has none): pass that folder as `projectPath` to `codegraph_explore`, or run `codegraph explore` there
+- Every work folder has its own CodeGraph index in `.codegraph` (gitignored, kept by `clean`; the master has none): pass the folder you work in as `projectPath` to `codegraph_explore`, or run `codegraph explore` there. An index follows edits only while a CodeGraph server runs in its folder: `codegraph sync` after a clean or rebase, `codegraph init -y` in a new folder
 - Agents belong to the session that started them; a new session can't see or stop an older session's agents
 - "Can I close this session?": report running background tasks, uncommitted/unpushed work per winN and `main` vs `WIN1` (`node tools/work-folders.mjs status`)
 - Package folders with nothing running and nothing waiting are cleaned after each green integration: `node tools/work-folders.mjs clean <n>...` from win1 (refuses with unsaved work; never force it)

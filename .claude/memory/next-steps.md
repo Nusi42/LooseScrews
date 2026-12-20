@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-**Where to work.** The master checkout `<master>` holds `main` and receives pushes and `git merge --ff-only WIN1`; it pushes only `main` (and release tags) to `<public remote>`, only when the maintainer says so. Branches are combined by rebasing, never merged (`docs/adr/0005-linear-history.md`; pre-push refuses merge commits to and from the master). All edits, builds, tests and commits happen in the work folders `<work root>/loosescrews.win<N>`: win1 (`WIN1`) is the lead (integration, full check, notes, CodeGraph), win2 and up take one work package each. Live picture: `node tools/work-folders.mjs status`. See [[repo-docs-and-memory-layout]], [[orchestration-preferences]].
+**Where to work.** The master checkout `<master>` holds `main` and receives pushes and `git merge --ff-only WIN1`; it pushes only `main` (and release tags) to `<public remote>`, only when the maintainer says so. Branches are combined by rebasing, never merged (`docs/adr/0005-linear-history.md`; pre-push refuses merge commits to and from the master). All edits, builds, tests and commits happen in the work folders `<work root>/loosescrews.win<N>`: win1 (`WIN1`) is the lead (integration, full check, notes); every work folder has its own CodeGraph index, win2 and up take one work package each. Live picture: `node tools/work-folders.mjs status`. See [[repo-docs-and-memory-layout]], [[orchestration-preferences]].
 
 **Resume checklist:** 1) `node tools/work-folders.mjs status` from win1; 2) a winN with uncommitted changes is an interrupted package: finish it from its diff, never reset it; 3) agents of an earlier session are gone: restart unfinished ones from this file; 4) continue with "Next steps".
 

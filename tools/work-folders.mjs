@@ -144,7 +144,7 @@ function clean(numbers) {
   for (const n of numbers) {
     const dir = path.join(workRoot, folderOf(n, prefix));
     try {
-      if (n === 1) throw new Error("the lead folder (integration, CodeGraph index) is never cleaned");
+      if (n === 1) throw new Error("the lead folder (integration, notes) is never cleaned");
       if (path.resolve(dir) === path.resolve(REPO_ROOT)) throw new Error("this is the current folder: clean it from win1");
       if (!fs.existsSync(path.join(dir, ".git"))) throw new Error(`${dir} is no work folder`);
       cleanWorkFolder(dir, branchOf(n));

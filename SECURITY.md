@@ -15,8 +15,8 @@ happened, and how serious you think it is. Examples: a message that crashes or s
 server, a way to act for another player or to get around the server's checks, a share code or
 invite link that does something it should not, or a problem in the browser client.
 
-You will get an answer within a week. Once the problem is fixed, the fix lands on `main` with
-a short note, and you are named as the finder if you wish.
+Once the problem is fixed, the fix lands on `main` with a short note, and you are named as the
+finder if you wish.
 
 ## What is covered
 

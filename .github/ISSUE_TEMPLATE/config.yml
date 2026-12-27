@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://github.com/Nusi42/LooseScrews/discussions
+    about: Ask how something works, or share a world or a rule set.
+  - name: Security problem
+    url: https://github.com/Nusi42/LooseScrews/security/advisories/new
+    about: Please report security problems privately, not as an issue.

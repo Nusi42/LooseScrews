@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please check that the problem is still there on
+        the newest `main`.
+
+        **Everything here is public.** Please leave out addresses of servers and
+        invite links that are not meant for everyone.
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: "What `git log -1 --format=%h` prints in your clone."
+      placeholder: "f2c307a"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: "Chrome 143 on Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: graphics
+    attributes:
+      label: Graphics card
+      description: "Needed when the picture or the speed is the problem."
+  - type: textarea
+    id: world
+    attributes:
+      label: World and match
+      description: "The share code of the world, the game mode, and whether it was practice or online play."
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. Start Practice offline
+        2. Fire Bolt Rockets at a cave wall
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: "Screenshots, lines from the browser's console and the server's output help a lot."
